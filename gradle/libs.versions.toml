@@ -39,6 +39,7 @@ ksp = "2.3.14"
 kotlinParcelize = "2.5.0"
 mapsSecretsGradlePlugin = "2.0.1"
 mockk = "1.14.13"
+room = "2.8.5"
 kotlinxCoroutinesTest = "1.11.0"
 spotless = "8.12.0"
 
@@ -119,6 +120,11 @@ navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version
 viewbinding = { group = "com.android.databinding", name = "viewbinding", version.ref = "viewbinding" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+
+# Room
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
