@@ -39,6 +39,7 @@ import com.example.common_ui.catalog.toSampleItem
 import com.example.common_ui.catalog.ui.UnifiedCatalogActivity
 import com.example.reviewer.repository.SampleReviewRepository
 import kotlinx.coroutines.launch
+import android.R as AndroidR
 
 /**
  * Base activity for View-based sample activities that provides:
@@ -68,7 +69,7 @@ open class SamplesBaseActivity : AppCompatActivity() {
             Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_NO
         insetsController.isAppearanceLightStatusBars = isLightTheme
 
-        val contentView = findViewById<View>(android.R.id.content)
+        val contentView = findViewById<View>(AndroidR.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(contentView) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
@@ -135,7 +136,7 @@ open class SamplesBaseActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val metadata = currentSampleMetadata
         return when (item.itemId) {
-            android.R.id.home -> {
+            AndroidR.id.home -> {
                 navigateBackToCatalog()
                 true
             }

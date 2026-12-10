@@ -54,6 +54,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import java.io.File
+import android.R as AndroidR
 import com.google.android.material.R as MaterialR
 
 /**
@@ -168,7 +169,7 @@ object ReviewEvaluationDialog {
         titleCol.addView(headerSub)
 
         val closeBtn = ImageButton(activity).apply {
-            setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+            setImageResource(AndroidR.drawable.ic_menu_close_clear_cancel)
             setBackgroundColor(Color.TRANSPARENT)
             setOnClickListener { dialog.dismiss() }
         }
@@ -203,7 +204,7 @@ object ReviewEvaluationDialog {
             minLines = if (status == ReviewStatus.PASSING) 3 else 2
             maxLines = 4
             setPadding(28, 20, 28, 20)
-            setBackgroundResource(android.R.drawable.edit_text)
+            setBackgroundResource(AndroidR.drawable.edit_text)
         }
         bodyLayout.addView(input)
 
@@ -578,7 +579,7 @@ object ReviewEvaluationDialog {
         status: ReviewStatus,
         repository: SampleReviewRepository,
     ) {
-        val rootView = activity.findViewById<View>(android.R.id.content) ?: return
+        val rootView = activity.findViewById<View>(AndroidR.id.content) ?: return
         val statusText = if (status == ReviewStatus.PASSING) "Marked Pass 👍" else "Flagged Issue ⚠️"
 
         Snackbar.make(rootView, "$statusText: ${sample.title}", Snackbar.LENGTH_LONG)

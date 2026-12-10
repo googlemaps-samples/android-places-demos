@@ -46,7 +46,6 @@ android {
     }
 
     kotlin {
-        jvmToolchain(21)
         compilerOptions {
             freeCompilerArgs.addAll(
                 "-opt-in=kotlin.RequiresOptIn",

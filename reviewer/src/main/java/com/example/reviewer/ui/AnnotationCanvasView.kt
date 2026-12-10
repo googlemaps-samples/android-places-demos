@@ -28,6 +28,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import kotlin.math.min
 
 /**
  * Interactive touch-drawing overlay that preserves exact screenshot aspect ratio
@@ -149,7 +150,7 @@ class AnnotationCanvasView @JvmOverloads constructor(
 
         val scaleX = width.toFloat() / bmp.width.toFloat()
         val scaleY = height.toFloat() / bmp.height.toFloat()
-        val fitScale = kotlin.math.min(scaleX, scaleY)
+        val fitScale = min(scaleX, scaleY)
 
         val fitWidth = bmp.width * fitScale
         val fitHeight = bmp.height * fitScale
