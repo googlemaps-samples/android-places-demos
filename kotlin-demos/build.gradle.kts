@@ -92,8 +92,16 @@ dependencies {
 
     implementation(libs.places)
 
-    // --- Attribution library ---
+    // Testing
+    testImplementation(libs.junit)
+    testImplementation(libs.google.truth)
+    testImplementation(libs.mockk)
+    testImplementation(libs.robolectric)
+
+    // --- Attribution library & Unified Catalog ---
     implementation(project(":library"))
+    implementation(project(":common-ui"))
+    implementation(project(":reviewer"))
 }
 
 
