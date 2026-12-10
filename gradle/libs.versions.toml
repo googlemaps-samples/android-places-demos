@@ -39,6 +39,7 @@ ksp = "2.3.14"
 kotlinParcelize = "2.5.0"
 mapsSecretsGradlePlugin = "2.0.1"
 mockk = "1.14.13"
+kotlinxCoroutinesTest = "1.11.0"
 spotless = "8.12.0"
 
 compileSdk = "37"
@@ -121,6 +122,7 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 google-truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }

@@ -176,8 +176,7 @@ object StringUtil {
         return builder.toString()
     }
 
-    fun stringify(place: Place): String =
-        "${place.displayName?.plus(" (") ?: ""}${place.formattedAddress?.plus(")") ?: ""}"
+    fun stringify(place: Place): String = "${place.displayName?.plus(" (") ?: ""}${place.formattedAddress?.plus(")") ?: ""}"
 
     fun stringify(place: AutocompletePrediction?): String {
         val primary = place?.getPrimaryText(StyleSpan(Typeface.BOLD)).toString()
