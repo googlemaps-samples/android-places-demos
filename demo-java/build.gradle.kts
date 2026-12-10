@@ -23,7 +23,7 @@ android {
     namespace = "com.example.placesdemo"
 
     defaultConfig {
-        applicationId = "com.example.placesdemo"
+        applicationId = "com.example.placesdemo.java"
         versionCode = libs.versions.versionCode.get().toInt()
         versionName = libs.versions.versionName.get()
 
@@ -78,7 +78,9 @@ dependencies {
     testImplementation(libs.google.truth)
     testImplementation(libs.robolectric)
 
-    // --- Attribution library ---
+    // --- Attribution library & Unified Catalog ---
     implementation(project(":library"))
+    implementation(project(":common-ui"))
+    implementation(project(":reviewer"))
 }
 

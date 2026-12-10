@@ -98,8 +98,10 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.robolectric)
 
-    // --- Attribution library ---
+    // --- Attribution library & Unified Catalog ---
     implementation(project(":library"))
+    implementation(project(":common-ui"))
+    implementation(project(":reviewer"))
 }
 
 
