@@ -23,6 +23,9 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.common_ui.catalog.Complexity;
+import com.example.common_ui.catalog.Framework;
+import com.example.common_ui.catalog.Sample;
 import com.example.placesdemo.databinding.ActivityTextAndNearbySearchBinding;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.libraries.places.api.Places;
@@ -57,6 +60,28 @@ import java.util.List;
  * #buildSearchByTextRequest()} and {@link #buildSearchNearbyRequest()}) so that unit tests can
  * deterministically verify request parameters without requiring live network calls.
  */
+@Sample(
+        id = "com.example.placesdemo.TextAndNearbySearchActivity",
+        title = "Text Search & Nearby Search",
+        description =
+                "Querying places with SearchByTextRequest and SearchNearbyRequest using CircularBounds, type filtering, and openNow constraints.",
+        category = "Nearby Search",
+        complexity = Complexity.ADVANCED,
+        tags = {"#textsearch", "#nearby", "#searchbytext", "#searchnearby", "#circularbounds"},
+        apiCalls = {
+            "SearchByTextRequest.builder(query, placeFields).setLocationBias(bounds).setIncludedType(type).setOpenNow(openNow).build()",
+            "PlacesClient.searchByText(request)",
+            "SearchNearbyRequest.builder(bounds, placeFields).setIncludedTypes(Collections.singletonList(type)).build()",
+            "PlacesClient.searchNearby(request)",
+            "CircularBounds.newInstance(center, radius)"
+        },
+        purpose =
+                "Demonstrates side-by-side Text Search (SearchByTextRequest) and Nearby Search (SearchNearbyRequest) with CircularBounds, place type filtering, and openNow constraints across Kotlin Views, Java Views, and Jetpack Compose + KTX.",
+        successCriteria =
+                "• Tapping 'Search By Text' executes PlacesClient.searchByText with the configured query, CircularBounds location bias, includedType, and openNow filter.\n• Tapping 'Search Nearby' executes PlacesClient.searchNearby within the CircularBounds restriction.",
+        failureIndicators =
+                "• Blank query or non-positive radius fails to show a validation message.\n• Valid search requests throw an unhandled exception.",
+        framework = Framework.JAVA_VIEWS)
 public class TextAndNearbySearchActivity extends AppCompatActivity {
 
     private static final double DEFAULT_RADIUS_METERS = 2000.0;

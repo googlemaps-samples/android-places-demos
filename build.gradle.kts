@@ -84,3 +84,26 @@ subprojects {
             }
     }
 }
+
+val appModules = listOf(
+    ":demo-kotlin",
+    ":demo-java",
+    ":PlaceDetailsUIKit",
+    ":kotlin-demos",
+    ":PlaceDetailsCompose",
+    ":PlacesUIKit3D",
+    ":snippets"
+)
+
+tasks.register("installAllDebug") {
+    group = "application"
+    description = "Installs debug APKs for all 7 Places demo modules so cross-app launching in the Unified Catalog works seamlessly."
+    dependsOn(appModules.map { "$it:installDebug" })
+}
+
+tasks.register("installAndLaunch") {
+    group = "application"
+    description = "Installs all Places demo APKs and launches the Unified Sample Catalog (or a specific sample via -Psample=... -Pframework=...)."
+    dependsOn("installAllDebug")
+    dependsOn(":demo-kotlin:installAndLaunch")
+}
