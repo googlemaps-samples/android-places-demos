@@ -82,8 +82,7 @@ class KotlinMainActivity : AppCompatActivity() {
         val activityClass: Class<out AppCompatActivity>,
     )
 
-    private class ActivitiesAdapter(private val activities: List<ActivityInfo>) :
-        RecyclerView.Adapter<ActivitiesAdapter.ViewHolder>() {
+    private class ActivitiesAdapter(private val activities: List<ActivityInfo>) : RecyclerView.Adapter<ActivitiesAdapter.ViewHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val binding = ListItemActivityBinding.inflate(
