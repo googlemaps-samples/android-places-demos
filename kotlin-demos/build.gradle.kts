@@ -92,6 +92,12 @@ dependencies {
 
     implementation(libs.places)
 
+    // Testing
+    testImplementation(libs.junit)
+    testImplementation(libs.google.truth)
+    testImplementation(libs.mockk)
+    testImplementation(libs.robolectric)
+
     // --- Attribution library ---
     implementation(project(":library"))
 }
