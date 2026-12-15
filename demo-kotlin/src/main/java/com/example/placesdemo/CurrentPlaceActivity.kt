@@ -51,8 +51,12 @@ import com.google.android.libraries.places.api.net.SearchNearbyResponse
         "SearchNearbyRequest.newInstance(locationRestriction, placeFields)",
         "PlacesClient.searchNearby(request)",
     ],
-    purpose = "Demonstrates querying nearby places within a CircularBounds region using SearchNearbyRequest and customizable Place.Field selections.",
-    successCriteria = "• Tapping 'Find Current / Nearby Place' requests location permission (if needed) and executes PlacesClient.searchNearby, listing returned places in the response view.",
+    purpose =
+    "Demonstrates querying nearby places within a CircularBounds region using SearchNearbyRequest and " +
+        "customizable Place.Field selections.",
+    successCriteria =
+    "• Tapping 'Find Current / Nearby Place' requests location permission (if needed) and executes " +
+        "PlacesClient.searchNearby, listing returned places in the response view.",
     failureIndicators = "• Permission prompt fails or searchNearby returns an unhandled error.",
     framework = Framework.KOTLIN_VIEWS,
 )

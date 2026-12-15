@@ -80,7 +80,9 @@ fun Context.getColorFromTheme(@AttrRes colorAttributeResId: Int): Int {
 @Sample(
     id = "com.example.placesdemo.programmatic_autocomplete.ProgrammaticAutocompleteGeocodingActivity",
     title = "Programmatic Autocomplete & Search",
-    description = "Custom as-you-type search bar querying programmatic autocomplete predictions and resolving Place coordinates.",
+    description =
+    "Custom as-you-type search bar querying programmatic autocomplete predictions and resolving Place " +
+        "coordinates.",
     category = "Place Autocomplete",
     complexity = Complexity.ADVANCED,
     tags = ["#autocomplete", "#searchbar", "#geocoding", "#predictions", "#recyclerview"],
@@ -91,9 +93,16 @@ fun Context.getColorFromTheme(@AttrRes colorAttributeResId: Int): Int {
         "FetchPlaceRequest.newInstance(placeId, placeFields)",
         "PlacesClient.fetchPlace(request)",
     ],
-    purpose = "Demonstrates building a custom debounced as-you-type search UI backed by PlacesClient.findAutocompletePredictions with session tokens, displaying predictions in a list, and resolving the selected place.",
-    successCriteria = "• Typing into the search bar triggers debounced autocomplete prediction queries with a loading indicator.\n• Tapping a prediction resolves and displays the place's coordinates or details.",
-    failureIndicators = "• Typing does not trigger prediction updates.\n• Tapping a prediction crashes or fails to display the result dialog.",
+    purpose =
+    "Demonstrates building a custom debounced as-you-type search UI backed by " +
+        "PlacesClient.findAutocompletePredictions with session tokens, displaying predictions in a list, and " +
+        "resolving the selected place.",
+    successCriteria =
+    "• Typing into the search bar triggers debounced autocomplete prediction queries with a loading " +
+        "indicator.\n• Tapping a prediction resolves and displays the place's coordinates or details.",
+    failureIndicators =
+    "• Typing does not trigger prediction updates.\n• Tapping a prediction crashes or fails to display the " +
+        "result dialog.",
     framework = Framework.KOTLIN_VIEWS,
 )
 class ProgrammaticAutocompleteGeocodingActivity : BaseActivity() {

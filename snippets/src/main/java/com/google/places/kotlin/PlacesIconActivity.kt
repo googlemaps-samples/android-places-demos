@@ -38,7 +38,9 @@ import com.google.places.databinding.ActivityPlacesIconBinding
         "Place.iconMaskUrl",
         "Place.iconBackgroundColor",
     ],
-    purpose = "Canonical DevSite code snippet demonstrating how to fetch and render a Place's icon mask URL and background color.",
+    purpose =
+    "Canonical DevSite code snippet demonstrating how to fetch and render a Place's icon mask URL and " +
+        "background color.",
     successCriteria = "• Activity launches cleanly and demonstrates the Place icon snippet.",
     failureIndicators = "• Crash on launch.",
     framework = Framework.KOTLIN_VIEWS,

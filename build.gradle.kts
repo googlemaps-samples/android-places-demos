@@ -95,7 +95,7 @@ tasks.register("installAllDebug") {
     dependsOn(appModules.map { "$it:installDebug" })
 }
 
-tasks.register("installAndLaunch") {
+tasks.register("launchCatalog") {
     group = "application"
     description = "Installs all Places demo APKs and launches the Unified Sample Catalog (or a specific sample via -Psample=... -Pframework=...)."
     dependsOn("installAllDebug")

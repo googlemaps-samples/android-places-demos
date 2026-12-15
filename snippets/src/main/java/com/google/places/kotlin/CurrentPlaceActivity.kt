@@ -51,7 +51,9 @@ import com.google.places.databinding.ListItemPlaceBinding
         "SearchNearbyRequest.builder(locationRestriction, placeFields).build()",
         "PlacesClient.searchNearby(request)",
     ],
-    purpose = "Canonical DevSite code snippet demonstrating how to search for nearby places around a coordinate using SearchNearbyRequest.",
+    purpose =
+    "Canonical DevSite code snippet demonstrating how to search for nearby places around a coordinate using " +
+        "SearchNearbyRequest.",
     successCriteria = "• Activity launches cleanly and demonstrates the SearchNearbyRequest snippet.",
     failureIndicators = "• Crash on launch.",
     framework = Framework.KOTLIN_VIEWS,

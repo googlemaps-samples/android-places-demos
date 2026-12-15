@@ -46,7 +46,9 @@ import java.util.Calendar
         "IsOpenRequest.newInstance(placeId, utcTimeMillis)",
         "PlacesClient.isOpen(request)",
     ],
-    purpose = "Canonical DevSite code snippet demonstrating how to check whether a place is currently open or open at a specific timestamp.",
+    purpose =
+    "Canonical DevSite code snippet demonstrating how to check whether a place is currently open or open at " +
+        "a specific timestamp.",
     successCriteria = "• Activity launches cleanly and demonstrates the IsOpenRequest snippet.",
     failureIndicators = "• Crash on launch.",
     framework = Framework.KOTLIN_VIEWS,

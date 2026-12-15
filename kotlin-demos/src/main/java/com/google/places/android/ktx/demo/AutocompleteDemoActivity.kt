@@ -75,8 +75,12 @@ import kotlinx.coroutines.launch
         "PlaceAutocomplete.getPredictionFromIntent(intent)",
         "PlacesClient.awaitFetchPlace(placeId, placeFields)",
     ],
-    purpose = "Demonstrates launching PlaceAutocomplete from Jetpack Compose via rememberLauncherForActivityResult and fetching the selected place details with Places KTX awaitFetchPlace.",
-    successCriteria = "• Tapping 'Launch Autocomplete' opens the Places Autocomplete UI.\n• Selecting a prediction resolves and displays the place details in the Compose UI.",
+    purpose =
+    "Demonstrates launching PlaceAutocomplete from Jetpack Compose via rememberLauncherForActivityResult " +
+        "and fetching the selected place details with Places KTX awaitFetchPlace.",
+    successCriteria =
+    "• Tapping 'Launch Autocomplete' opens the Places Autocomplete UI.\n• Selecting a prediction resolves " +
+        "and displays the place details in the Compose UI.",
     failureIndicators = "• Autocomplete intent immediately closes with RESULT_ERROR or DEVELOPER_ERROR.",
     framework = Framework.KOTLIN_COMPOSE,
 )

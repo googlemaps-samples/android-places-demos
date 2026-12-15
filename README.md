@@ -63,11 +63,16 @@ The demos require that you provide your own API keys. The project enforces the p
    ```
 4. Sync the Android Studio project, build, and run any of the application modules.
 
+> **Note on API key Android app restrictions:** `:demo-java` uses `applicationId = "com.example.placesdemo.java"` so it can be installed side-by-side with `:demo-kotlin` (`com.example.placesdemo`). If your API key is restricted by Android package name, whitelist both `com.example.placesdemo` and `com.example.placesdemo.java`.
+
 ### Running Demos via Command Line
 
 Each runnable project includes a convenient `installAndLaunch` task. Instead of using Android Studio, you can natively build, install, and execute any demo directly on your connected device or emulator with a single command:
 
 ```bash
+# Install all demo modules and launch the Unified Sample Catalog
+./gradlew launchCatalog
+
 # Launch the standard Java Demo
 ./gradlew :demo-java:installAndLaunch
 

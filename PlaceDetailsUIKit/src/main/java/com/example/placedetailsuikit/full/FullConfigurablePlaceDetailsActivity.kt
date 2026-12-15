@@ -95,8 +95,12 @@ private const val TAG = "FullConfigurablePlaceDetailsActivity"
         "PlaceDetailsFragment.Content.entries",
         "PlaceDetailsFragment.loadWithPlaceId(placeId)",
     ],
-    purpose = "Demonstrates the full-screen PlaceDetailsFragment from the Places UI Kit with dynamic content selection.",
-    successCriteria = "• Tapping any POI on the map opens the full PlaceDetailsFragment.\n• Tapping 'Configure' allows enabling/disabling full-card content sections on the fly.",
+    purpose =
+    "Demonstrates the full-screen PlaceDetailsFragment from the Places UI Kit with dynamic content " +
+        "selection.",
+    successCriteria =
+    "• Tapping any POI on the map opens the full PlaceDetailsFragment.\n• Tapping 'Configure' allows " +
+        "enabling/disabling full-card content sections on the fly.",
     failureIndicators = "• Full PlaceDetailsFragment fails to load or dismiss button does not close the card.",
     framework = Framework.KOTLIN_VIEWS,
 )

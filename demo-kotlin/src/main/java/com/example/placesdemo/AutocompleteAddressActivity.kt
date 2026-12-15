@@ -62,7 +62,9 @@ import com.google.maps.android.SphericalUtil.computeDistanceBetween
 @Sample(
     id = "com.example.placesdemo.AutocompleteAddressActivity",
     title = "Autocomplete Address Form",
-    description = "Auto-filling a structured postal address form using Place Autocomplete and verifying location proximity on a Google Map.",
+    description =
+    "Auto-filling a structured postal address form using Place Autocomplete and verifying location " +
+        "proximity on a Google Map.",
     category = "Place Autocomplete",
     complexity = Complexity.ADVANCED,
     tags = ["#autocomplete", "#address", "#checkout", "#map", "#location"],
@@ -75,9 +77,17 @@ import com.google.maps.android.SphericalUtil.computeDistanceBetween
         "Place.addressComponents",
         "SphericalUtil.computeDistanceBetween(currentLocation, enteredLocation)",
     ],
-    purpose = "Demonstrates a real-world address checkout workflow: launching PlaceAutocomplete filtered to street addresses, fetching ADDRESS_COMPONENTS + LOCATION with the autocomplete session token, auto-populating structured address fields, and displaying a confirmation map.",
-    successCriteria = "• Tapping the 'Street address' field launches PlaceAutocomplete filtered to US addresses.\n• Selecting an address populates Street, City, State, Postal Code, and Country fields, focuses the Apt/Unit field, and renders a confirmation map marker.",
-    failureIndicators = "• Address fields remain blank after selecting an address prediction.\n• Confirmation map fails to inflate or center on the selected address.",
+    purpose =
+    "Demonstrates a real-world address checkout workflow: launching PlaceAutocomplete filtered to street " +
+        "addresses, fetching ADDRESS_COMPONENTS + LOCATION with the autocomplete session token, auto-populating " +
+        "structured address fields, and displaying a confirmation map.",
+    successCriteria =
+    "• Tapping the 'Street address' field launches PlaceAutocomplete filtered to US addresses.\n• Selecting " +
+        "an address populates Street, City, State, Postal Code, and Country fields, focuses the Apt/Unit field, " +
+        "and renders a confirmation map marker.",
+    failureIndicators =
+    "• Address fields remain blank after selecting an address prediction.\n• Confirmation map fails to " +
+        "inflate or center on the selected address.",
     framework = Framework.KOTLIN_VIEWS,
 )
 class AutocompleteAddressActivity :

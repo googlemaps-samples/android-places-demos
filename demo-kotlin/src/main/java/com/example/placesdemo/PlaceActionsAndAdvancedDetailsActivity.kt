@@ -42,7 +42,9 @@ import com.google.android.libraries.places.widget.model.SearchReviewsOptions
 @Sample(
     id = "com.example.placesdemo.PlaceActionsAndAdvancedDetailsActivity",
     title = "Advanced Place Details & Place Actions",
-    description = "Inspecting AddressDescriptor (areas & landmarks), ContainingPlaces, PriceRange, SearchMediaOptions, SearchReviewsOptions, and PlaceActionProvider.",
+    description =
+    "Inspecting AddressDescriptor (areas & landmarks), ContainingPlaces, PriceRange, SearchMediaOptions, " +
+        "SearchReviewsOptions, and PlaceActionProvider.",
     category = "Place Details & Photos",
     complexity = Complexity.ADVANCED,
     tags = ["#addressdescriptor", "#landmarks", "#pricerange", "#placeactions", "#media", "#reviews"],
@@ -54,8 +56,13 @@ import com.google.android.libraries.places.widget.model.SearchReviewsOptions
         "SearchReviewsOptions.builder().setQuery(query).setRankPreference(rank).build()",
         "PlaceActionProvider.getMainPlaceActions(place)",
     ],
-    purpose = "Demonstrates advanced Places SDK data models including spatial AddressDescriptor landmarks/areas, ContainingPlaces hierarchy, PriceRange, SearchMediaOptions, SearchReviewsOptions, and custom PlaceActionProvider configuration.",
-    successCriteria = "• Tapping 'Fetch Advanced Place Details' retrieves and formats AddressDescriptor landmarks/areas, ContainingPlaces, PriceRange, and configured PlaceActions for the input Place ID.",
+    purpose =
+    "Demonstrates advanced Places SDK data models including spatial AddressDescriptor landmarks/areas, " +
+        "ContainingPlaces hierarchy, PriceRange, SearchMediaOptions, SearchReviewsOptions, and custom " +
+        "PlaceActionProvider configuration.",
+    successCriteria =
+    "• Tapping 'Fetch Advanced Place Details' retrieves and formats AddressDescriptor landmarks/areas, " +
+        "ContainingPlaces, PriceRange, and configured PlaceActions for the input Place ID.",
     failureIndicators = "• Fetching advanced fields fails or crashes when formatting null/optional properties.",
     framework = Framework.KOTLIN_VIEWS,
 )

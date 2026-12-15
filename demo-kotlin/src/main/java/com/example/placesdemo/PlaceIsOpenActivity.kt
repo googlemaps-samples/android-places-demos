@@ -59,9 +59,16 @@ import java.util.TimeZone.getTimeZone
         "PlacesClient.isOpen(request)",
         "IsOpenResponse.isOpen",
     ],
-    purpose = "Demonstrates checking whether a business is open at a chosen date, time, and timezone either directly by Place ID or using a pre-fetched Place object containing opening hours.",
-    successCriteria = "• Selecting a date, time, and timezone and tapping 'Is Open (by Place ID)' or 'Fetch Place & Check Is Open' returns true/false/null open status.\n• Extra opening hours details are displayed when fetching the Place object.",
-    failureIndicators = "• Date/time pickers fail to update the query timestamp.\n• isOpen request throws an unhandled exception.",
+    purpose =
+    "Demonstrates checking whether a business is open at a chosen date, time, and timezone either directly " +
+        "by Place ID or using a pre-fetched Place object containing opening hours.",
+    successCriteria =
+    "• Selecting a date, time, and timezone and tapping 'Is Open (by Place ID)' or 'Fetch Place & Check Is " +
+        "Open' returns true/false/null open status.\n• Extra opening hours details are displayed when fetching " +
+        "the Place object.",
+    failureIndicators =
+    "• Date/time pickers fail to update the query timestamp.\n• isOpen request throws an unhandled " +
+        "exception.",
     framework = Framework.KOTLIN_VIEWS,
 )
 class PlaceIsOpenActivity : BaseActivity() {

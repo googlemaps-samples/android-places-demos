@@ -72,7 +72,9 @@ import dagger.hilt.android.AndroidEntryPoint
 @Sample(
     id = "com.example.placesdemo.TextAndNearbySearchActivity",
     title = "Text Search & Nearby Search",
-    description = "Querying places with awaitSearchByText, awaitSearchNearby, and awaitIsOpen using Places KTX coroutines and Jetpack Compose.",
+    description =
+    "Querying places with awaitSearchByText, awaitSearchNearby, and awaitIsOpen using Places KTX coroutines " +
+        "and Jetpack Compose.",
     category = "Nearby Search",
     complexity = Complexity.ADVANCED,
     tags = ["#textsearch", "#nearby", "#searchbytext", "#searchnearby", "#circularbounds", "#compose", "#ktx"],
@@ -83,8 +85,12 @@ import dagger.hilt.android.AndroidEntryPoint
         "searchByTextRequest(query, placeFields) { ... }",
         "searchNearbyRequest(bounds, placeFields) { ... }",
     ],
-    purpose = "Demonstrates coroutine-based Text Search (awaitSearchByText), Nearby Search (awaitSearchNearby), and live open-status checks (awaitIsOpen) with rich place attributes in Jetpack Compose.",
-    successCriteria = "• Tapping 'awaitSearchByText' or 'awaitSearchNearby' populates the LazyColumn with matching places.\n• Tapping a place card inspects its 5.3.0 attributes and checks awaitIsOpen status.",
+    purpose =
+    "Demonstrates coroutine-based Text Search (awaitSearchByText), Nearby Search (awaitSearchNearby), and " +
+        "live open-status checks (awaitIsOpen) with rich place attributes in Jetpack Compose.",
+    successCriteria =
+    "• Tapping 'awaitSearchByText' or 'awaitSearchNearby' populates the LazyColumn with matching places.\n• " +
+        "Tapping a place card inspects its 5.3.0 attributes and checks awaitIsOpen status.",
     failureIndicators = "• Search buttons fail to update UI state or throw unhandled exceptions.",
     framework = Framework.KOTLIN_COMPOSE,
 )
@@ -257,10 +263,7 @@ fun PlacesTextAndNearbySearchScreen(
 }
 
 @Composable
-private fun SelectedPlaceAttributesCard(
-    place: Place,
-    isOpenStatus: Boolean?,
-) {
+private fun SelectedPlaceAttributesCard(place: Place, isOpenStatus: Boolean?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(

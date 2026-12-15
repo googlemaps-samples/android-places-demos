@@ -43,7 +43,9 @@ import com.google.places.databinding.ActivityPlacePhotosBinding
         "FetchResolvedPhotoUriRequest.builder(photoMetadata).setMaxWidth(500).setMaxHeight(300).build()",
         "PlacesClient.fetchResolvedPhotoUri(photoRequest)",
     ],
-    purpose = "Canonical DevSite code snippet demonstrating how to retrieve PhotoMetadata from a Place and resolve a photo URI via FetchResolvedPhotoUriRequest.",
+    purpose =
+    "Canonical DevSite code snippet demonstrating how to retrieve PhotoMetadata from a Place and resolve a " +
+        "photo URI via FetchResolvedPhotoUriRequest.",
     successCriteria = "• Activity launches cleanly and executes the Place Photos snippet.",
     failureIndicators = "• Crash on launch.",
     framework = Framework.KOTLIN_VIEWS,

@@ -65,9 +65,17 @@ import com.google.android.libraries.places.widget.PlaceAutocompleteActivity
         "FindAutocompletePredictionsRequest.builder()",
         "PlacesClient.findAutocompletePredictions(request)",
     ],
-    purpose = "Demonstrates launching the full-screen/overlay PlaceAutocomplete and BasicPlaceAutocomplete widgets via IntentBuilder, as well as fetching programmatic autocomplete predictions with location bias, restriction, country, and type filters.",
-    successCriteria = "• Tapping 'Place Autocomplete Activity' or 'Basic Autocomplete Activity' opens the Places Autocomplete UI.\n• Selecting a prediction returns the prediction or Place details and displays them in the response panel.\n• Tapping 'Fetch Autocomplete Predictions' executes a programmatic prediction query.",
-    failureIndicators = "• Autocomplete intent immediately closes with RESULT_ERROR or DEVELOPER_ERROR.\n• Programmatic prediction request fails or returns empty results for valid queries.",
+    purpose =
+    "Demonstrates launching the full-screen/overlay PlaceAutocomplete and BasicPlaceAutocomplete widgets " +
+        "via IntentBuilder, as well as fetching programmatic autocomplete predictions with location bias, " +
+        "restriction, country, and type filters.",
+    successCriteria =
+    "• Tapping 'Place Autocomplete Activity' or 'Basic Autocomplete Activity' opens the Places Autocomplete " +
+        "UI.\n• Selecting a prediction returns the prediction or Place details and displays them in the " +
+        "response panel.\n• Tapping 'Fetch Autocomplete Predictions' executes a programmatic prediction query.",
+    failureIndicators =
+    "• Autocomplete intent immediately closes with RESULT_ERROR or DEVELOPER_ERROR.\n• Programmatic " +
+        "prediction request fails or returns empty results for valid queries.",
     framework = Framework.KOTLIN_VIEWS,
 )
 class PlaceAutocompleteActivity : BaseActivity() {

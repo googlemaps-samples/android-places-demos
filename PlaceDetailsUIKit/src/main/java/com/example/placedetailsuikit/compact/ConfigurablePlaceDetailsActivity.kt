@@ -97,8 +97,12 @@ private const val TAG = "ConfigurablePlaceDetailsActivity"
         "PlaceDetailsCompactFragment.Content.entries",
         "PlaceDetailsCompactFragment.loadWithPlaceId(placeId)",
     ],
-    purpose = "Demonstrates runtime customization of the content sections displayed inside PlaceDetailsCompactFragment.",
-    successCriteria = "• Tapping 'Configure' opens the content section selector.\n• Toggling content sections immediately reloads the compact Place Details widget to reflect the selected fields.",
+    purpose =
+    "Demonstrates runtime customization of the content sections displayed inside " +
+        "PlaceDetailsCompactFragment.",
+    successCriteria =
+    "• Tapping 'Configure' opens the content section selector.\n• Toggling content sections immediately " +
+        "reloads the compact Place Details widget to reflect the selected fields.",
     failureIndicators = "• Toggling content items does not update the displayed Place Details card.",
     framework = Framework.KOTLIN_VIEWS,
 )

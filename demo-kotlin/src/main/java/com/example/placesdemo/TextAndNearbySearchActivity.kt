@@ -48,7 +48,9 @@ import com.google.android.libraries.places.api.net.SearchNearbyRequest
 @Sample(
     id = "com.example.placesdemo.TextAndNearbySearchActivity",
     title = "Text Search & Nearby Search",
-    description = "Querying places with SearchByTextRequest and SearchNearbyRequest using CircularBounds, type filtering, and openNow constraints.",
+    description =
+    "Querying places with SearchByTextRequest and SearchNearbyRequest using CircularBounds, type filtering, " +
+        "and openNow constraints.",
     category = "Nearby Search",
     complexity = Complexity.ADVANCED,
     tags = ["#textsearch", "#nearby", "#searchbytext", "#searchnearby", "#circularbounds"],
@@ -59,9 +61,17 @@ import com.google.android.libraries.places.api.net.SearchNearbyRequest
         "PlacesClient.searchNearby(request)",
         "CircularBounds.newInstance(center, radius)",
     ],
-    purpose = "Demonstrates side-by-side Text Search (SearchByTextRequest) and Nearby Search (SearchNearbyRequest) with CircularBounds, place type filtering, and openNow constraints across Kotlin Views, Java Views, and Jetpack Compose + KTX.",
-    successCriteria = "• Tapping 'Search By Text' executes PlacesClient.searchByText with the configured query, CircularBounds location bias, includedType, and openNow filter.\n• Tapping 'Search Nearby' executes PlacesClient.searchNearby within the CircularBounds restriction.",
-    failureIndicators = "• Blank query or non-positive radius fails to show a validation message.\n• Valid search requests throw an unhandled exception.",
+    purpose =
+    "Demonstrates side-by-side Text Search (SearchByTextRequest) and Nearby Search (SearchNearbyRequest) " +
+        "with CircularBounds, place type filtering, and openNow constraints across Kotlin Views, Java Views, " +
+        "and Jetpack Compose + KTX.",
+    successCriteria =
+    "• Tapping 'Search By Text' executes PlacesClient.searchByText with the configured query, " +
+        "CircularBounds location bias, includedType, and openNow filter.\n• Tapping 'Search Nearby' executes " +
+        "PlacesClient.searchNearby within the CircularBounds restriction.",
+    failureIndicators =
+    "• Blank query or non-positive radius fails to show a validation message.\n• Valid search requests " +
+        "throw an unhandled exception.",
     framework = Framework.KOTLIN_VIEWS,
 )
 class TextAndNearbySearchActivity : BaseActivity() {

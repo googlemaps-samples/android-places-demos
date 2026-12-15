@@ -67,7 +67,9 @@ class AdvancedMainViewModel : ViewModel() {
 @Sample(
     id = "com.example.placedetailsuikit.advanced.AdvancedConfigurablePlaceDetailsActivity",
     title = "Advanced Place Details UI Kit (Actions & Media)",
-    description = "Places UI Kit AdvancedPlaceDetailsCompactFragment with custom PlaceActionProvider buttons and SearchMediaOptions.",
+    description =
+    "Places UI Kit AdvancedPlaceDetailsCompactFragment with custom PlaceActionProvider buttons and " +
+        "SearchMediaOptions.",
     category = "Places UI Kit & 3D",
     complexity = Complexity.ADVANCED,
     tags = ["#uikit", "#advanced", "#placeactions", "#media", "#compose"],
@@ -76,8 +78,12 @@ class AdvancedMainViewModel : ViewModel() {
         "AdvancedPlaceDetailsCompactFragment.setPlaceActionProvider(provider)",
         "AdvancedPlaceDetailsCompactFragment.applySearchMediaOptions(options)",
     ],
-    purpose = "Demonstrates the AdvancedPlaceDetailsCompactFragment with custom PlaceAction buttons (Call, Website, Directions, Open in Maps) and filtered media/review options.",
-    successCriteria = "• Tapping a POI on the map loads the Advanced Place Details card with custom action buttons and media options.",
+    purpose =
+    "Demonstrates the AdvancedPlaceDetailsCompactFragment with custom PlaceAction buttons (Call, Website, " +
+        "Directions, Open in Maps) and filtered media/review options.",
+    successCriteria =
+    "• Tapping a POI on the map loads the Advanced Place Details card with custom action buttons and media " +
+        "options.",
     failureIndicators = "• Advanced Place Details card fails to load or action buttons are missing.",
     framework = Framework.KOTLIN_VIEWS,
 )

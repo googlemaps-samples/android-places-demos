@@ -51,7 +51,9 @@ import com.google.android.libraries.places.widget.PlaceAutocompleteActivity as P
         "FindAutocompletePredictionsRequest.builder()",
         "PlacesClient.findAutocompletePredictions(request)",
     ],
-    purpose = "Canonical DevSite code snippet illustrating PlaceAutocomplete intent launching and programmatic prediction queries in Kotlin and Java.",
+    purpose =
+    "Canonical DevSite code snippet illustrating PlaceAutocomplete intent launching and programmatic " +
+        "prediction queries in Kotlin and Java.",
     successCriteria = "• Activity launches and executes the Place Autocomplete snippet flow without error.",
     failureIndicators = "• Crash or missing resource on launch.",
     framework = Framework.KOTLIN_VIEWS,

@@ -50,7 +50,9 @@ import com.google.android.libraries.places.api.Places
 @Sample(
     id = "com.example.placedetailsuikit.MainActivity",
     title = "Place Details UI Kit (Compact & Map Markers)",
-    description = "Interactive map with PlaceDetailsCompactFragment (Views) or AdvancedPlaceDetailsCompact + PlaceMarker (Compose).",
+    description =
+    "Interactive map with PlaceDetailsCompactFragment (Views) or AdvancedPlaceDetailsCompact + PlaceMarker " +
+        "(Compose).",
     category = "Places UI Kit & 3D",
     complexity = Complexity.SIMPLE,
     tags = ["#uikit", "#compact", "#placemarker", "#compose", "#map"],
@@ -59,8 +61,12 @@ import com.google.android.libraries.places.api.Places
         "PlaceMarker(location, id, title, icon)",
         "rememberPlaceMarkerState(position)",
     ],
-    purpose = "Demonstrates integrating Places 6.0.2 PlaceMarker pins and AdvancedPlaceDetailsCompact with content slots in Jetpack Compose.",
-    successCriteria = "• Map loads and centers on user location or default city.\n• Tapping a POI or PlaceMarker opens the Place Details UI Kit compact card with photos, ratings, and details.",
+    purpose =
+    "Demonstrates integrating Places 6.0.2 PlaceMarker pins and AdvancedPlaceDetailsCompact with content " +
+        "slots in Jetpack Compose.",
+    successCriteria =
+    "• Map loads and centers on user location or default city.\n• Tapping a POI or PlaceMarker opens the " +
+        "Place Details UI Kit compact card with photos, ratings, and details.",
     failureIndicators = "• Map fails to render or tapping a POI/marker does not load the Place Details UI Kit card.",
     framework = Framework.KOTLIN_COMPOSE,
 )

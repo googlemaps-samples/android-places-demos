@@ -95,7 +95,8 @@ import kotlinx.coroutines.launch
 @Sample(
     id = "com.example.placesuikit3d.MainActivity",
     title = "Places UI Kit on 3D Maps",
-    description = "Immersive 3D Map (Map3DView) integrated with PlaceDetailsCompactFragment and camera fly-to animations.",
+    description =
+    "Immersive 3D Map (Map3DView) integrated with PlaceDetailsCompactFragment and camera fly-to animations.",
     category = "Places UI Kit & 3D",
     complexity = Complexity.ADVANCED,
     tags = ["#maps3d", "#uikit", "#3d", "#camera", "#compose"],
@@ -106,8 +107,12 @@ import kotlinx.coroutines.launch
         "PlaceDetailsCompactFragment.newInstance(ALL_CONTENT, orientation)",
         "PlaceDetailsCompactFragment.loadWithPlaceId(placeId)",
     ],
-    purpose = "Demonstrates combining the Google Maps 3D SDK (Map3DView and GoogleMap3D camera fly-to animations) with the Places UI Kit PlaceDetailsCompactFragment in a Jetpack Compose application.",
-    successCriteria = "• 3D terrain and buildings render around the initial landmark.\n• Tapping a 3D place marker/POI flies the 3D camera to the location and opens the PlaceDetailsCompactFragment card.",
+    purpose =
+    "Demonstrates combining the Google Maps 3D SDK (Map3DView and GoogleMap3D camera fly-to animations) " +
+        "with the Places UI Kit PlaceDetailsCompactFragment in a Jetpack Compose application.",
+    successCriteria =
+    "• 3D terrain and buildings render around the initial landmark.\n• Tapping a 3D place marker/POI flies " +
+        "the 3D camera to the location and opens the PlaceDetailsCompactFragment card.",
     failureIndicators = "• 3D map remains blank or tapping a POI does not open the Place Details card.",
     framework = Framework.KOTLIN_COMPOSE,
 )

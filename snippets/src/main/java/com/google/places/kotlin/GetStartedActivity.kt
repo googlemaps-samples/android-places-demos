@@ -27,7 +27,9 @@ import com.google.places.R
 @Sample(
     id = "com.google.places.kotlin.GetStartedActivity",
     title = "Snippet: Get Started & Initialize SDK",
-    description = "DevSite documentation snippet showing Places.initializeWithNewPlacesApiEnabled and Places.createClient.",
+    description =
+    "DevSite documentation snippet showing Places.initializeWithNewPlacesApiEnabled and " +
+        "Places.createClient.",
     category = "Documentation Snippets",
     complexity = Complexity.SNIPPET,
     tags = ["#snippet", "#init", "#getstarted", "#placesclient"],
@@ -35,8 +37,12 @@ import com.google.places.R
         "Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)",
         "Places.createClient(context)",
     ],
-    purpose = "Canonical DevSite documentation snippet demonstrating how to initialize the Places SDK with the New Places API enabled and create a PlacesClient instance.",
-    successCriteria = "• Activity launches cleanly, initializes Places SDK with the configured API key, and creates a PlacesClient without error.",
+    purpose =
+    "Canonical DevSite documentation snippet demonstrating how to initialize the Places SDK with the New " +
+        "Places API enabled and create a PlacesClient instance.",
+    successCriteria =
+    "• Activity launches cleanly, initializes Places SDK with the configured API key, and creates a " +
+        "PlacesClient without error.",
     failureIndicators = "• Activity crashes or shows an unconfigured API key toast.",
     framework = Framework.KOTLIN_VIEWS,
 )
