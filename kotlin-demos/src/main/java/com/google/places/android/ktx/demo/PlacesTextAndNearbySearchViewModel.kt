@@ -25,6 +25,7 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.libraries.places.api.net.SearchByTextRequest
 import com.google.android.libraries.places.api.net.SearchNearbyRequest
+import com.google.android.libraries.places.api.net.kotlin.awaitFetchPlace
 import com.google.android.libraries.places.api.net.kotlin.awaitIsOpen
 import com.google.android.libraries.places.api.net.kotlin.awaitSearchByText
 import com.google.android.libraries.places.api.net.kotlin.awaitSearchNearby
@@ -32,6 +33,7 @@ import com.google.android.libraries.places.api.net.kotlin.searchByTextRequest
 import com.google.android.libraries.places.api.net.kotlin.searchNearbyRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,7 +47,7 @@ import javax.inject.Inject
  * @property isLoading Whether a coroutine search or `isOpen` request is in flight.
  * @property places The list of [Place] records returned by the most recent search.
  * @property selectedPlace The currently inspected [Place] showing 5.3.0 attributes (`AddressDescriptor`,
- *   `EVChargeOptions`, `AccessibilityOptions`, `ContainingPlace`).
+ *   `EVChargeOptions`, `AccessibilityOptions`, `ContainingPlace`) fetched on demand via [awaitFetchPlace].
  * @property isOpenStatus Tri-state result (`true`, `false`, or `null` if unknown/not checked) from
  *   [awaitIsOpen] for [selectedPlace].
  * @property errorMessage Human-readable error message when input validation or an API request fails.
@@ -60,9 +62,13 @@ data class TextAndNearbySearchUiState(
 
 /**
  * ViewModel demonstrating Places SDK KTX suspending extensions for Text Search ([awaitSearchByText]),
- * Nearby Search ([awaitSearchNearby]), and Open Status ([awaitIsOpen]), combined with Places SDK
- * 5.3.0 rich place fields (`ADDRESS_DESCRIPTOR`, `CONTAINING_PLACES`, `EV_CHARGE_OPTIONS`, and
- * `ACCESSIBILITY_OPTIONS`).
+ * Nearby Search ([awaitSearchNearby]), Place Details ([awaitFetchPlace]), and Open Status
+ * ([awaitIsOpen]), combined with Places SDK 5.3.0 rich place fields (`ADDRESS_DESCRIPTOR`,
+ * `CONTAINING_PLACES`, `EV_CHARGE_OPTIONS`, and `ACCESSIBILITY_OPTIONS`).
+ *
+ * Search requests intentionally use a minimal field mask ([SEARCH_PLACE_FIELDS]) to keep per-search
+ * billing low; richer detail fields ([DETAIL_PLACE_FIELDS]) are fetched via [awaitFetchPlace] only
+ * when the user selects a specific place.
  *
  * ## Architectural Design
  * - **Unidirectional Data Flow (UDF)**: All state mutations flow through [_uiState] and are exposed
@@ -75,6 +81,8 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
 
     private val _uiState = MutableStateFlow(TextAndNearbySearchUiState())
     val uiState: StateFlow<TextAndNearbySearchUiState> = _uiState.asStateFlow()
+
+    private var selectPlaceJob: Job? = null
 
     /**
      * Executes a coroutine-based Text Search via [awaitSearchByText].
@@ -100,6 +108,7 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
             return
         }
 
+        selectPlaceJob?.cancel()
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -110,17 +119,13 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
                 )
             }
             try {
-                val bounds = CircularBounds.newInstance(center, radiusMeters)
-                val response = placesClient.awaitSearchByText(trimmedQuery, SEARCH_PLACE_FIELDS) {
-                    locationBias = bounds
-                    isOpenNow = openNow
-                    maxResultCount = DEFAULT_MAX_RESULTS
-                    rankPreference = SearchByTextRequest.RankPreference.RELEVANCE
-                    val cleanType = includedType?.trim()
-                    if (!cleanType.isNullOrEmpty()) {
-                        this.includedType = cleanType
-                    }
-                }
+                val actions = searchByTextRequestConfig(
+                    center = center,
+                    radiusMeters = radiusMeters,
+                    includedType = includedType,
+                    openNow = openNow,
+                )
+                val response = placesClient.awaitSearchByText(trimmedQuery, SEARCH_PLACE_FIELDS, actions)
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -155,6 +160,7 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
             return
         }
 
+        selectPlaceJob?.cancel()
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -166,14 +172,8 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
             }
             try {
                 val bounds = CircularBounds.newInstance(center, radiusMeters)
-                val response = placesClient.awaitSearchNearby(bounds, SEARCH_PLACE_FIELDS) {
-                    maxResultCount = DEFAULT_MAX_RESULTS
-                    rankPreference = SearchNearbyRequest.RankPreference.POPULARITY
-                    val cleanType = includedType?.trim()
-                    if (!cleanType.isNullOrEmpty()) {
-                        includedTypes = listOf(cleanType)
-                    }
-                }
+                val actions = searchNearbyRequestConfig(includedType = includedType)
+                val response = placesClient.awaitSearchNearby(bounds, SEARCH_PLACE_FIELDS, actions)
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -194,7 +194,8 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
     }
 
     /**
-     * Builds a [SearchByTextRequest] using the KTX [searchByTextRequest] DSL builder.
+     * Builds a [SearchByTextRequest] using the KTX [searchByTextRequest] DSL builder and the exact
+     * same configuration lambda used by [searchByText].
      */
     @VisibleForTesting
     internal fun buildSearchByTextRequest(
@@ -203,59 +204,83 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
         radiusMeters: Double = DEFAULT_RADIUS_METERS,
         includedType: String? = "restaurant",
         openNow: Boolean = false,
-    ): SearchByTextRequest {
-        val bounds = CircularBounds.newInstance(center, radiusMeters)
-        return searchByTextRequest(query.trim(), SEARCH_PLACE_FIELDS) {
-            locationBias = bounds
-            isOpenNow = openNow
-            maxResultCount = DEFAULT_MAX_RESULTS
-            rankPreference = SearchByTextRequest.RankPreference.RELEVANCE
-            val cleanType = includedType?.trim()
-            if (!cleanType.isNullOrEmpty()) {
-                this.includedType = cleanType
-            }
-        }
-    }
+    ): SearchByTextRequest = searchByTextRequest(
+        textQuery = query.trim(),
+        placeFields = SEARCH_PLACE_FIELDS,
+        actions = searchByTextRequestConfig(
+            center = center,
+            radiusMeters = radiusMeters,
+            includedType = includedType,
+            openNow = openNow,
+        ),
+    )
 
     /**
-     * Builds a [SearchNearbyRequest] using the KTX [searchNearbyRequest] DSL builder.
+     * Builds a [SearchNearbyRequest] using the KTX [searchNearbyRequest] DSL builder and the exact
+     * same configuration lambda used by [searchNearby].
      */
     @VisibleForTesting
     internal fun buildSearchNearbyRequest(
         center: LatLng = DEFAULT_SYDNEY_CENTER,
         radiusMeters: Double = DEFAULT_RADIUS_METERS,
         includedType: String? = "restaurant",
-    ): SearchNearbyRequest {
-        val bounds = CircularBounds.newInstance(center, radiusMeters)
-        return searchNearbyRequest(bounds, SEARCH_PLACE_FIELDS) {
-            maxResultCount = DEFAULT_MAX_RESULTS
-            rankPreference = SearchNearbyRequest.RankPreference.POPULARITY
-            val cleanType = includedType?.trim()
-            if (!cleanType.isNullOrEmpty()) {
-                includedTypes = listOf(cleanType)
-            }
+    ): SearchNearbyRequest = searchNearbyRequest(
+        locationRestriction = CircularBounds.newInstance(center, radiusMeters),
+        placeFields = SEARCH_PLACE_FIELDS,
+        actions = searchNearbyRequestConfig(includedType = includedType),
+    )
+
+    private fun searchByTextRequestConfig(
+        center: LatLng,
+        radiusMeters: Double,
+        includedType: String?,
+        openNow: Boolean,
+    ): SearchByTextRequest.Builder.() -> Unit = {
+        locationBias = CircularBounds.newInstance(center, radiusMeters)
+        isOpenNow = openNow
+        maxResultCount = DEFAULT_MAX_RESULTS
+        rankPreference = SearchByTextRequest.RankPreference.RELEVANCE
+        val cleanType = includedType?.trim()
+        if (!cleanType.isNullOrEmpty()) {
+            this.includedType = cleanType
+        }
+    }
+
+    private fun searchNearbyRequestConfig(includedType: String?): SearchNearbyRequest.Builder.() -> Unit = {
+        maxResultCount = DEFAULT_MAX_RESULTS
+        rankPreference = SearchNearbyRequest.RankPreference.POPULARITY
+        val cleanType = includedType?.trim()
+        if (!cleanType.isNullOrEmpty()) {
+            includedTypes = listOf(cleanType)
         }
     }
 
     /**
-     * Selects a [Place] from the current results list and checks its live open status using
-     * [awaitIsOpen].
+     * Selects a [Place] from the current results list, fetches its rich detail attributes via
+     * [awaitFetchPlace], and checks its live open status using [awaitIsOpen]. Any previously
+     * in-flight selection request is cancelled so an older result cannot overwrite the latest
+     * selection.
      */
     fun selectPlaceAndCheckOpenStatus(place: Place) {
+        selectPlaceJob?.cancel()
         _uiState.update {
             it.copy(selectedPlace = place, isOpenStatus = null, errorMessage = null)
         }
         val placeId = place.id ?: return
-        viewModelScope.launch {
+        selectPlaceJob = viewModelScope.launch {
             try {
-                val response = placesClient.awaitIsOpen(placeId)
+                val detailResponse = placesClient.awaitFetchPlace(placeId, DETAIL_PLACE_FIELDS)
+                val isOpenResponse = placesClient.awaitIsOpen(placeId)
                 _uiState.update {
-                    it.copy(isOpenStatus = response.isOpen)
+                    it.copy(
+                        selectedPlace = detailResponse.place,
+                        isOpenStatus = isOpenResponse.isOpen,
+                    )
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _uiState.update {
-                    it.copy(errorMessage = "Failed to check isOpen status: ${e.message}")
+                    it.copy(errorMessage = "Failed to inspect place details: ${e.message}")
                 }
             }
         }
@@ -271,8 +296,14 @@ class PlacesTextAndNearbySearchViewModel @Inject constructor(private val placesC
             Place.Field.DISPLAY_NAME,
             Place.Field.FORMATTED_ADDRESS,
             Place.Field.LOCATION,
+        )
+
+        val DETAIL_PLACE_FIELDS = listOf(
+            Place.Field.ID,
+            Place.Field.DISPLAY_NAME,
+            Place.Field.FORMATTED_ADDRESS,
+            Place.Field.LOCATION,
             Place.Field.RATING,
-            Place.Field.PRICE_LEVEL,
             Place.Field.TYPES,
             Place.Field.ADDRESS_DESCRIPTOR,
             Place.Field.CONTAINING_PLACES,

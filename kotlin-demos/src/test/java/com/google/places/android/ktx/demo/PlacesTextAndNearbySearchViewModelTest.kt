@@ -20,10 +20,12 @@ import android.os.Looper
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.places.api.model.CircularBounds
 import com.google.android.libraries.places.api.model.Place
+import com.google.android.libraries.places.api.net.FetchPlaceResponse
 import com.google.android.libraries.places.api.net.IsOpenResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.libraries.places.api.net.SearchByTextResponse
 import com.google.android.libraries.places.api.net.SearchNearbyResponse
+import com.google.android.libraries.places.api.net.kotlin.awaitFetchPlace
 import com.google.android.libraries.places.api.net.kotlin.awaitIsOpen
 import com.google.android.libraries.places.api.net.kotlin.awaitSearchByText
 import com.google.android.libraries.places.api.net.kotlin.awaitSearchNearby
@@ -32,6 +34,7 @@ import io.mockk.coEvery
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -42,7 +45,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Unit tests for [PlacesTextAndNearbySearchViewModel] verifying coroutine-based Text Search,
- * Nearby Search, KTX request DSL builders, and `isOpen` status inspection.
+ * Nearby Search, KTX request DSL builders, on-demand detail fetching, and `isOpen` status
+ * inspection.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -84,7 +88,12 @@ class PlacesTextAndNearbySearchViewModelTest {
         assertThat(request.includedType).isEqualTo("performing_arts_theater")
         assertThat(request.isOpenNow).isTrue()
         assertThat(request.placeFields)
-            .containsExactlyElementsIn(PlacesTextAndNearbySearchViewModel.SEARCH_PLACE_FIELDS)
+            .containsExactly(
+                Place.Field.ID,
+                Place.Field.DISPLAY_NAME,
+                Place.Field.FORMATTED_ADDRESS,
+                Place.Field.LOCATION,
+            )
         val bias = request.locationBias as CircularBounds
         assertThat(bias.center).isEqualTo(LatLng(-33.8567844, 151.2152967))
         assertThat(bias.radius).isWithin(0.01).of(2000.0)
@@ -108,7 +117,6 @@ class PlacesTextAndNearbySearchViewModelTest {
             .setId("sydney_opera")
             .setDisplayName("Sydney Opera House")
             .setFormattedAddress("Bennelong Point, Sydney")
-            .setRating(4.9)
             .build()
         coEvery {
             placesClient.awaitSearchByText(
@@ -157,21 +165,77 @@ class PlacesTextAndNearbySearchViewModelTest {
     }
 
     @Test
-    fun selectPlaceAndCheckOpenStatus_updatesSelectedPlaceAndIsOpenStatus() {
-        val samplePlace = Place.builder()
+    fun selectPlaceAndCheckOpenStatus_fetchesDetailsAndUpdatesIsOpenStatus() {
+        val summaryPlace = Place.builder()
             .setId("place_open_1")
             .setDisplayName("Open Bistro")
             .build()
+        val detailedPlace = Place.builder()
+            .setId("place_open_1")
+            .setDisplayName("Open Bistro")
+            .setRating(4.7)
+            .build()
+        coEvery {
+            placesClient.awaitFetchPlace(
+                placeId = "place_open_1",
+                placeFields = PlacesTextAndNearbySearchViewModel.DETAIL_PLACE_FIELDS,
+                actions = any(),
+            )
+        } returns FetchPlaceResponse.newInstance(detailedPlace)
         coEvery {
             placesClient.awaitIsOpen("place_open_1", any())
         } returns IsOpenResponse.newInstance(true)
 
-        viewModel.selectPlaceAndCheckOpenStatus(samplePlace)
+        viewModel.selectPlaceAndCheckOpenStatus(summaryPlace)
         shadowOf(Looper.getMainLooper()).idle()
 
         val state = viewModel.uiState.value
         assertThat(state.errorMessage).isNull()
-        assertThat(state.selectedPlace).isEqualTo(samplePlace)
+        assertThat(state.selectedPlace).isEqualTo(detailedPlace)
+        assertThat(state.isOpenStatus).isTrue()
+    }
+
+    @Test
+    fun selectPlaceAndCheckOpenStatus_whenSupersededBySecondSelection_cancelsFirstRequest() {
+        val placeA = Place.builder().setId("place_a").setDisplayName("Place A").build()
+        val placeB = Place.builder().setId("place_b").setDisplayName("Place B").build()
+        val placeADetails = CompletableDeferred<FetchPlaceResponse>()
+
+        coEvery {
+            placesClient.awaitFetchPlace(
+                placeId = "place_a",
+                placeFields = PlacesTextAndNearbySearchViewModel.DETAIL_PLACE_FIELDS,
+                actions = any(),
+            )
+        } coAnswers { placeADetails.await() }
+        coEvery {
+            placesClient.awaitIsOpen("place_a", any())
+        } returns IsOpenResponse.newInstance(false)
+
+        coEvery {
+            placesClient.awaitFetchPlace(
+                placeId = "place_b",
+                placeFields = PlacesTextAndNearbySearchViewModel.DETAIL_PLACE_FIELDS,
+                actions = any(),
+            )
+        } returns FetchPlaceResponse.newInstance(placeB)
+        coEvery {
+            placesClient.awaitIsOpen("place_b", any())
+        } returns IsOpenResponse.newInstance(true)
+
+        viewModel.selectPlaceAndCheckOpenStatus(placeA)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // User selects Place B before Place A completes.
+        viewModel.selectPlaceAndCheckOpenStatus(placeB)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // Completing Place A's deferred late must not overwrite Place B's state.
+        placeADetails.complete(FetchPlaceResponse.newInstance(placeA))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.selectedPlace).isEqualTo(placeB)
         assertThat(state.isOpenStatus).isTrue()
     }
 }

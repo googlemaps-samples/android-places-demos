@@ -35,8 +35,7 @@ android {
         buildConfig = true
     }
 
-    useLibrary("org.apache.http.legacy")
-
+    // Required by Places SDK 6.1.0 (uses java.lang.MatchException) when running Robolectric tests.
     java {
         toolchain {
             languageVersion.set(JavaLanguageVersion.of(21))
