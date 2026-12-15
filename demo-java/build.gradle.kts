@@ -34,6 +34,19 @@ android {
         viewBinding = true
         buildConfig = true
     }
+
+    // Required by Places SDK 6.1.0 (uses java.lang.MatchException) when running Robolectric tests.
+    java {
+        toolchain {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        }
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -56,6 +69,13 @@ dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
     implementation(libs.android.maps.utils)
+
+    // Testing
+    testImplementation(libs.junit)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.google.truth)
+    testImplementation(libs.robolectric)
 
     // --- Attribution library ---
     implementation(project(":library"))
