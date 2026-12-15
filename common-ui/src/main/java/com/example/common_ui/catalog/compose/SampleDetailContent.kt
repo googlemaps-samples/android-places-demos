@@ -16,6 +16,7 @@
 
 package com.example.common_ui.catalog.compose
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.text.Html
 import android.widget.TextView
@@ -57,6 +58,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -79,6 +81,8 @@ import com.example.common_ui.catalog.Framework
 import com.example.common_ui.catalog.ReviewStatus
 import com.example.common_ui.catalog.SampleEvaluation
 import com.example.common_ui.catalog.SampleItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -462,8 +466,13 @@ fun SampleDetailContent(
                         )
 
                         if (!existingEvaluation?.screenshotPath.isNullOrBlank()) {
-                            val sFile = File(existingEvaluation.screenshotPath)
-                            if (sFile.exists()) {
+                            val screenshotPath = existingEvaluation.screenshotPath
+                            val bitmap by produceState<Bitmap?>(initialValue = null, screenshotPath) {
+                                value = withContext(Dispatchers.IO) {
+                                    decodeSampledBitmap(File(screenshotPath), maxDimensionPx = 1024)
+                                }
+                            }
+                            if (bitmap != null) {
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
                                     text = "📸 Attached Screenshot & Markup:",
@@ -472,25 +481,20 @@ fun SampleDetailContent(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
-                                val bitmap = remember(sFile.absolutePath) {
-                                    BitmapFactory.decodeFile(sFile.absolutePath)
-                                }
-                                if (bitmap != null) {
-                                    Image(
-                                        bitmap = bitmap.asImageBitmap(),
-                                        contentDescription = "Annotated Issue Screenshot",
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(240.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .border(
-                                                1.dp,
-                                                MaterialTheme.colorScheme.outlineVariant,
-                                                RoundedCornerShape(10.dp),
-                                            ),
-                                        contentScale = ContentScale.Fit,
-                                    )
-                                }
+                                Image(
+                                    bitmap = bitmap!!.asImageBitmap(),
+                                    contentDescription = "Annotated Issue Screenshot",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(240.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant,
+                                            RoundedCornerShape(10.dp),
+                                        ),
+                                    contentScale = ContentScale.Fit,
+                                )
                             }
                         }
 
@@ -545,4 +549,20 @@ fun SampleDetailContent(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+private fun decodeSampledBitmap(file: File, maxDimensionPx: Int): Bitmap? {
+    if (!file.exists()) return null
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.absolutePath, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    var sampleSize = 1
+    while (bounds.outWidth / (sampleSize * 2) >= maxDimensionPx ||
+        bounds.outHeight / (sampleSize * 2) >= maxDimensionPx
+    ) {
+        sampleSize *= 2
+    }
+    val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    return BitmapFactory.decodeFile(file.absolutePath, decodeOptions)
 }

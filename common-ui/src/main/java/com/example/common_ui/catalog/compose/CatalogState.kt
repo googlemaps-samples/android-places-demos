@@ -25,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.example.common_ui.catalog.Complexity
 import com.example.common_ui.catalog.Framework
@@ -41,12 +43,13 @@ import kotlinx.coroutines.launch
 @Stable
 class CatalogState(
     val isReviewerMode: Boolean,
-    val evaluations: Map<String, SampleEvaluation>,
+    evaluations: Map<String, SampleEvaluation>,
     val lazyListState: LazyListState,
     val snackbarHostState: SnackbarHostState,
     val coroutineScope: CoroutineScope,
     initialFramework: Framework = Framework.KOTLIN_VIEWS,
 ) {
+    var evaluations by mutableStateOf(evaluations)
     var selectedFramework by mutableStateOf(initialFramework)
     var selectedComplexity by mutableStateOf<Complexity?>(null)
     var selectedStatusFilter by mutableStateOf<ReviewStatus?>(null)
@@ -146,7 +149,8 @@ class CatalogState(
 }
 
 /**
- * Remembers and creates a [CatalogState] instance.
+ * Remembers and creates a [CatalogState] instance, preserving filter and tab selections across
+ * evaluation updates and configuration changes.
  */
 @Composable
 fun rememberCatalogState(
@@ -156,13 +160,52 @@ fun rememberCatalogState(
     lazyListState: LazyListState = rememberLazyListState(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
-): CatalogState = remember(isReviewerMode, evaluations, initialFramework, lazyListState, snackbarHostState, coroutineScope) {
-    CatalogState(
-        isReviewerMode = isReviewerMode,
-        evaluations = evaluations,
-        lazyListState = lazyListState,
-        snackbarHostState = snackbarHostState,
-        coroutineScope = coroutineScope,
-        initialFramework = initialFramework,
-    )
+): CatalogState {
+    val saver = remember(isReviewerMode, lazyListState, snackbarHostState, coroutineScope) {
+        listSaver<CatalogState, Any?>(
+            save = { state ->
+                listOf(
+                    state.selectedFramework.name,
+                    state.selectedComplexity?.name,
+                    state.selectedStatusFilter?.name,
+                    ArrayList(state.selectedTags),
+                    state.searchQuery,
+                    state.activeSampleDetailId,
+                )
+            },
+            restore = { saved ->
+                CatalogState(
+                    isReviewerMode = isReviewerMode,
+                    evaluations = evaluations,
+                    lazyListState = lazyListState,
+                    snackbarHostState = snackbarHostState,
+                    coroutineScope = coroutineScope,
+                    initialFramework = Framework.valueOf(saved[0] as String),
+                ).apply {
+                    selectedComplexity = (saved[1] as? String)?.let(Complexity::valueOf)
+                    selectedStatusFilter = (saved[2] as? String)?.let(ReviewStatus::valueOf)
+                    @Suppress("UNCHECKED_CAST")
+                    selectedTags = (saved[3] as? List<String>)?.toSet().orEmpty()
+                    searchQuery = saved[4] as? String ?: ""
+                    activeSampleDetailId = saved[5] as? String
+                }
+            },
+        )
+    }
+    val state = rememberSaveable(
+        isReviewerMode,
+        initialFramework,
+        saver = saver,
+    ) {
+        CatalogState(
+            isReviewerMode = isReviewerMode,
+            evaluations = evaluations,
+            lazyListState = lazyListState,
+            snackbarHostState = snackbarHostState,
+            coroutineScope = coroutineScope,
+            initialFramework = initialFramework,
+        )
+    }
+    state.evaluations = evaluations
+    return state
 }

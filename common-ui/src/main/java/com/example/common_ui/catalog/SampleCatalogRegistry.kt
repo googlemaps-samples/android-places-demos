@@ -33,7 +33,8 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.PlaceAutocompleteActivity",
             title = "Place Autocomplete",
-            description = "Full-featured PlaceAutocomplete & BasicPlaceAutocomplete intents plus programmatic predictions.",
+            description =
+            "Full-featured PlaceAutocomplete & BasicPlaceAutocomplete intents plus programmatic predictions.",
             category = "Place Autocomplete",
             complexity = Complexity.SIMPLE,
             tags = listOf("#autocomplete", "#predictions", "#sessiontoken", "#locationbias", "#places"),
@@ -45,9 +46,18 @@ object SampleCatalogRegistry {
                 "FindAutocompletePredictionsRequest.builder()",
                 "PlacesClient.findAutocompletePredictions(request)",
             ),
-            purpose = "Demonstrates launching the full-screen/overlay PlaceAutocomplete and BasicPlaceAutocomplete widgets via IntentBuilder, as well as fetching programmatic autocomplete predictions with location bias, restriction, country, and type filters.",
-            successCriteria = "• Tapping 'Place Autocomplete Activity' or 'Basic Autocomplete Activity' opens the Places Autocomplete UI.\n• Selecting a prediction returns the prediction or Place details and displays them in the response panel.\n• Tapping 'Fetch Autocomplete Predictions' executes a programmatic prediction query.",
-            failureIndicators = "• Autocomplete intent immediately closes with RESULT_ERROR or DEVELOPER_ERROR.\n• Programmatic prediction request fails or returns empty results for valid queries.",
+            purpose =
+            "Demonstrates launching the full-screen/overlay PlaceAutocomplete and BasicPlaceAutocomplete " +
+                "widgets via IntentBuilder, as well as fetching programmatic autocomplete predictions with " +
+                "location bias, restriction, country, and type filters.",
+            successCriteria =
+            "• Tapping 'Place Autocomplete Activity' or 'Basic Autocomplete Activity' opens the Places " +
+                "Autocomplete UI.\n• Selecting a prediction returns the prediction or Place details and displays " +
+                "them in the response panel.\n• Tapping 'Fetch Autocomplete Predictions' executes a programmatic " +
+                "prediction query.",
+            failureIndicators =
+            "• Autocomplete intent immediately closes with RESULT_ERROR or DEVELOPER_ERROR.\n• Programmatic " +
+                "prediction request fails or returns empty results for valid queries.",
             kotlinActivity = "com.example.placesdemo.PlaceAutocompleteActivity",
             javaActivity = "com.example.placesdemo.PlaceAutocompleteActivity",
             composeActivity = "com.google.places.android.ktx.demo.AutocompleteDemoActivity",
@@ -55,7 +65,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.AutocompleteAddressActivity",
             title = "Autocomplete Address Form",
-            description = "Auto-filling a structured postal address form using Place Autocomplete and verifying location proximity on a Google Map.",
+            description =
+            "Auto-filling a structured postal address form using Place Autocomplete and verifying location " +
+                "proximity on a Google Map.",
             category = "Place Autocomplete",
             complexity = Complexity.ADVANCED,
             tags = listOf("#autocomplete", "#address", "#checkout", "#map", "#location"),
@@ -68,9 +80,17 @@ object SampleCatalogRegistry {
                 "Place.addressComponents",
                 "SphericalUtil.computeDistanceBetween(currentLocation, enteredLocation)",
             ),
-            purpose = "Demonstrates a real-world address checkout workflow: launching PlaceAutocomplete filtered to street addresses, fetching ADDRESS_COMPONENTS + LOCATION with the autocomplete session token, auto-populating structured address fields, and displaying a confirmation map.",
-            successCriteria = "• Tapping the 'Street address' field launches PlaceAutocomplete filtered to US addresses.\n• Selecting an address populates Street, City, State, Postal Code, and Country fields, focuses the Apt/Unit field, and renders a confirmation map marker.",
-            failureIndicators = "• Address fields remain blank after selecting an address prediction.\n• Confirmation map fails to inflate or center on the selected address.",
+            purpose =
+            "Demonstrates a real-world address checkout workflow: launching PlaceAutocomplete filtered to " +
+                "street addresses, fetching ADDRESS_COMPONENTS + LOCATION with the autocomplete session token, " +
+                "auto-populating structured address fields, and displaying a confirmation map.",
+            successCriteria =
+            "• Tapping the 'Street address' field launches PlaceAutocomplete filtered to US addresses.\n• " +
+                "Selecting an address populates Street, City, State, Postal Code, and Country fields, focuses the " +
+                "Apt/Unit field, and renders a confirmation map marker.",
+            failureIndicators =
+            "• Address fields remain blank after selecting an address prediction.\n• Confirmation map fails " +
+                "to inflate or center on the selected address.",
             kotlinActivity = "com.example.placesdemo.AutocompleteAddressActivity",
             javaActivity = "com.example.placesdemo.AutocompleteAddressActivity",
             composeActivity = null,
@@ -78,7 +98,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.programmatic_autocomplete.ProgrammaticAutocompleteGeocodingActivity",
             title = "Programmatic Autocomplete & Search",
-            description = "Custom as-you-type search bar querying programmatic autocomplete predictions and resolving Place coordinates.",
+            description =
+            "Custom as-you-type search bar querying programmatic autocomplete predictions and resolving Place " +
+                "coordinates.",
             category = "Place Autocomplete",
             complexity = Complexity.ADVANCED,
             tags = listOf("#autocomplete", "#searchbar", "#geocoding", "#predictions", "#recyclerview"),
@@ -89,10 +111,18 @@ object SampleCatalogRegistry {
                 "FetchPlaceRequest.newInstance(placeId, placeFields)",
                 "PlacesClient.fetchPlace(request)",
             ),
-            purpose = "Demonstrates building a custom debounced as-you-type search UI backed by PlacesClient.findAutocompletePredictions with session tokens, displaying predictions in a list, and resolving the selected place.",
-            successCriteria = "• Typing into the search bar triggers debounced autocomplete prediction queries with a loading indicator.\n• Tapping a prediction resolves and displays the place's coordinates or details.",
-            failureIndicators = "• Typing does not trigger prediction updates.\n• Tapping a prediction crashes or fails to display the result dialog.",
-            kotlinActivity = "com.example.placesdemo.programmatic_autocomplete.ProgrammaticAutocompleteGeocodingActivity",
+            purpose =
+            "Demonstrates building a custom debounced as-you-type search UI backed by " +
+                "PlacesClient.findAutocompletePredictions with session tokens, displaying predictions in a list, " +
+                "and resolving the selected place.",
+            successCriteria =
+            "• Typing into the search bar triggers debounced autocomplete prediction queries with a loading " +
+                "indicator.\n• Tapping a prediction resolves and displays the place's coordinates or details.",
+            failureIndicators =
+            "• Typing does not trigger prediction updates.\n• Tapping a prediction crashes or fails to " +
+                "display the result dialog.",
+            kotlinActivity =
+            "com.example.placesdemo.programmatic_autocomplete.ProgrammaticAutocompleteGeocodingActivity",
             javaActivity = "com.example.placesdemo.programmatic_autocomplete.ProgrammaticAutocompleteToolbarActivity",
             composeActivity = "com.google.places.android.ktx.demo.PlacesSearchDemoActivity",
         ),
@@ -103,7 +133,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.PlaceDetailsAndPhotosActivity",
             title = "Place Details, Photos & Icons",
-            description = "Fetching Place Details by Place ID, resolving photo URIs via FetchResolvedPhotoUriRequest, and rendering Place icons.",
+            description =
+            "Fetching Place Details by Place ID, resolving photo URIs via FetchResolvedPhotoUriRequest, and " +
+                "rendering Place icons.",
             category = "Place Details & Photos",
             complexity = Complexity.SIMPLE,
             tags = listOf("#placedetails", "#photos", "#icons", "#fetchplace", "#uri"),
@@ -115,9 +147,17 @@ object SampleCatalogRegistry {
                 "Place.iconMaskUrl",
                 "Place.iconBackgroundColor",
             ),
-            purpose = "Demonstrates fetching Place Details for a Place ID with customizable Place.Field selections, resolving high-resolution place photos via FetchResolvedPhotoUriRequest, and loading themed Place icon masks.",
-            successCriteria = "• Tapping 'Fetch Place and Photo' retrieves details for the Place ID and prints formatted fields.\n• Checking 'Fetch Photo' resolves the photo URI and renders the image via Glide/Coil.\n• Checking 'Fetch Icon' renders the Place icon mask over its background color.",
-            failureIndicators = "• FetchPlace fails with API error.\n• Photo or icon image view remains blank when the respective checkbox is enabled.",
+            purpose =
+            "Demonstrates fetching Place Details for a Place ID with customizable Place.Field selections, " +
+                "resolving high-resolution place photos via FetchResolvedPhotoUriRequest, and loading themed " +
+                "Place icon masks.",
+            successCriteria =
+            "• Tapping 'Fetch Place and Photo' retrieves details for the Place ID and prints formatted " +
+                "fields.\n• Checking 'Fetch Photo' resolves the photo URI and renders the image via " +
+                "Glide/Coil.\n• Checking 'Fetch Icon' renders the Place icon mask over its background color.",
+            failureIndicators =
+            "• FetchPlace fails with API error.\n• Photo or icon image view remains blank when the respective " +
+                "checkbox is enabled.",
             kotlinActivity = "com.example.placesdemo.PlaceDetailsAndPhotosActivity",
             javaActivity = "com.example.placesdemo.PlaceDetailsAndPhotosActivity",
             composeActivity = "com.google.places.android.ktx.demo.PlacesPhotoDemoActivity",
@@ -125,7 +165,8 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.PlaceIsOpenActivity",
             title = "Place Open Status (isOpen)",
-            description = "Checking whether a place is open at a specific date, time, and timezone using IsOpenRequest.",
+            description =
+            "Checking whether a place is open at a specific date, time, and timezone using IsOpenRequest.",
             category = "Place Details & Photos",
             complexity = Complexity.SIMPLE,
             tags = listOf("#isopen", "#openinghours", "#timezone", "#placedetails"),
@@ -135,9 +176,16 @@ object SampleCatalogRegistry {
                 "PlacesClient.isOpen(request)",
                 "IsOpenResponse.isOpen",
             ),
-            purpose = "Demonstrates checking whether a business is open at a chosen date, time, and timezone either directly by Place ID or using a pre-fetched Place object containing opening hours.",
-            successCriteria = "• Selecting a date, time, and timezone and tapping 'Is Open (by Place ID)' or 'Fetch Place & Check Is Open' returns true/false/null open status.\n• Extra opening hours details are displayed when fetching the Place object.",
-            failureIndicators = "• Date/time pickers fail to update the query timestamp.\n• isOpen request throws an unhandled exception.",
+            purpose =
+            "Demonstrates checking whether a business is open at a chosen date, time, and timezone either " +
+                "directly by Place ID or using a pre-fetched Place object containing opening hours.",
+            successCriteria =
+            "• Selecting a date, time, and timezone and tapping 'Is Open (by Place ID)' or 'Fetch Place & " +
+                "Check Is Open' returns true/false/null open status.\n• Extra opening hours details are displayed " +
+                "when fetching the Place object.",
+            failureIndicators =
+            "• Date/time pickers fail to update the query timestamp.\n• isOpen request throws an unhandled " +
+                "exception.",
             kotlinActivity = "com.example.placesdemo.PlaceIsOpenActivity",
             javaActivity = "com.example.placesdemo.PlaceIsOpenActivity",
             composeActivity = null,
@@ -145,7 +193,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.PlaceActionsAndAdvancedDetailsActivity",
             title = "Advanced Place Details & Place Actions",
-            description = "Inspecting AddressDescriptor (areas & landmarks), ContainingPlaces, PriceRange, SearchMediaOptions, SearchReviewsOptions, and PlaceActionProvider.",
+            description =
+            "Inspecting AddressDescriptor (areas & landmarks), ContainingPlaces, PriceRange, " +
+                "SearchMediaOptions, SearchReviewsOptions, and PlaceActionProvider.",
             category = "Place Details & Photos",
             complexity = Complexity.ADVANCED,
             tags = listOf("#addressdescriptor", "#landmarks", "#pricerange", "#placeactions", "#media", "#reviews"),
@@ -157,8 +207,14 @@ object SampleCatalogRegistry {
                 "SearchReviewsOptions.builder().setQuery(query).setRankPreference(rank).build()",
                 "PlaceActionProvider.getMainPlaceActions(place)",
             ),
-            purpose = "Demonstrates advanced Places SDK data models including spatial AddressDescriptor landmarks/areas, ContainingPlaces hierarchy, PriceRange, SearchMediaOptions, SearchReviewsOptions, and custom PlaceActionProvider configuration.",
-            successCriteria = "• Tapping 'Fetch Advanced Place Details' retrieves and formats AddressDescriptor landmarks/areas, ContainingPlaces, PriceRange, and configured PlaceActions for the input Place ID.",
+            purpose =
+            "Demonstrates advanced Places SDK data models including spatial AddressDescriptor " +
+                "landmarks/areas, ContainingPlaces hierarchy, PriceRange, SearchMediaOptions, " +
+                "SearchReviewsOptions, and custom PlaceActionProvider configuration.",
+            successCriteria =
+            "• Tapping 'Fetch Advanced Place Details' retrieves and formats AddressDescriptor " +
+                "landmarks/areas, ContainingPlaces, PriceRange, and configured PlaceActions for the input Place " +
+                "ID.",
             failureIndicators = "• Fetching advanced fields fails or crashes when formatting null/optional properties.",
             kotlinActivity = "com.example.placesdemo.PlaceActionsAndAdvancedDetailsActivity",
             javaActivity = "com.example.placesdemo.PlaceActionsAndAdvancedDetailsActivity",
@@ -171,7 +227,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placedetailsuikit.MainActivity",
             title = "Place Details UI Kit (Compact & Map Markers)",
-            description = "Interactive map with PlaceDetailsCompactFragment (Views) or AdvancedPlaceDetailsCompact + PlaceMarker (Compose).",
+            description =
+            "Interactive map with PlaceDetailsCompactFragment (Views) or AdvancedPlaceDetailsCompact + " +
+                "PlaceMarker (Compose).",
             category = "Places UI Kit & 3D",
             complexity = Complexity.SIMPLE,
             tags = listOf("#uikit", "#compact", "#placemarker", "#compose", "#map"),
@@ -182,9 +240,15 @@ object SampleCatalogRegistry {
                 "PlaceMarker(location, id, title, icon)",
                 "rememberPlaceMarkerState(position)",
             ),
-            purpose = "Demonstrates integrating the Places UI Kit compact place card with a Google Map. In Kotlin Views, tapping a map POI loads PlaceDetailsCompactFragment. In Jetpack Compose, Places 6.0.2 PlaceMarker pins and AdvancedPlaceDetailsCompact with content slots are rendered.",
-            successCriteria = "• Map loads and centers on user location or default city.\n• Tapping a POI or PlaceMarker opens the Place Details UI Kit compact card with photos, ratings, and details.",
-            failureIndicators = "• Map fails to render or tapping a POI/marker does not load the Place Details UI Kit card.",
+            purpose =
+            "Demonstrates integrating the Places UI Kit compact place card with a Google Map. In Kotlin " +
+                "Views, tapping a map POI loads PlaceDetailsCompactFragment. In Jetpack Compose, Places 6.0.2 " +
+                "PlaceMarker pins and AdvancedPlaceDetailsCompact with content slots are rendered.",
+            successCriteria =
+            "• Map loads and centers on user location or default city.\n• Tapping a POI or PlaceMarker opens " +
+                "the Place Details UI Kit compact card with photos, ratings, and details.",
+            failureIndicators =
+            "• Map fails to render or tapping a POI/marker does not load the Place Details UI Kit card.",
             kotlinActivity = "com.example.placedetailsuikit.MainActivity",
             javaActivity = null,
             composeActivity = "com.example.placedetailscompose.MainActivity",
@@ -202,8 +266,12 @@ object SampleCatalogRegistry {
                 "PlaceDetailsCompactFragment.loadWithPlaceId(placeId)",
                 "AdvancedPlaceDetailsCompact(placeId, content = setOf(Content.MEDIA, Content.RATING, ...))",
             ),
-            purpose = "Demonstrates runtime customization of the content sections displayed inside PlaceDetailsCompactFragment (Views) or AdvancedPlaceDetailsCompact (Compose).",
-            successCriteria = "• Tapping 'Configure' opens the content section selector.\n• Toggling content sections immediately reloads the compact Place Details widget to reflect the selected fields.",
+            purpose =
+            "Demonstrates runtime customization of the content sections displayed inside " +
+                "PlaceDetailsCompactFragment (Views) or AdvancedPlaceDetailsCompact (Compose).",
+            successCriteria =
+            "• Tapping 'Configure' opens the content section selector.\n• Toggling content sections " +
+                "immediately reloads the compact Place Details widget to reflect the selected fields.",
             failureIndicators = "• Toggling content items does not update the displayed Place Details card.",
             kotlinActivity = "com.example.placedetailsuikit.compact.ConfigurablePlaceDetailsActivity",
             javaActivity = null,
@@ -221,8 +289,12 @@ object SampleCatalogRegistry {
                 "PlaceDetailsFragment.Content.entries",
                 "PlaceDetailsFragment.loadWithPlaceId(placeId)",
             ),
-            purpose = "Demonstrates the full-screen PlaceDetailsFragment from the Places UI Kit with dynamic content selection.",
-            successCriteria = "• Tapping any POI on the map opens the full PlaceDetailsFragment.\n• Tapping 'Configure' allows enabling/disabling full-card content sections on the fly.",
+            purpose =
+            "Demonstrates the full-screen PlaceDetailsFragment from the Places UI Kit with dynamic content " +
+                "selection.",
+            successCriteria =
+            "• Tapping any POI on the map opens the full PlaceDetailsFragment.\n• Tapping 'Configure' allows " +
+                "enabling/disabling full-card content sections on the fly.",
             failureIndicators = "• Full PlaceDetailsFragment fails to load or dismiss button does not close the card.",
             kotlinActivity = "com.example.placedetailsuikit.full.FullConfigurablePlaceDetailsActivity",
             javaActivity = null,
@@ -231,7 +303,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placedetailsuikit.advanced.AdvancedConfigurablePlaceDetailsActivity",
             title = "Advanced Place Details UI Kit (Actions & Media)",
-            description = "Places UI Kit AdvancedPlaceDetailsCompactFragment with custom PlaceActionProvider buttons and SearchMediaOptions.",
+            description =
+            "Places UI Kit AdvancedPlaceDetailsCompactFragment with custom PlaceActionProvider buttons and " +
+                "SearchMediaOptions.",
             category = "Places UI Kit & 3D",
             complexity = Complexity.ADVANCED,
             tags = listOf("#uikit", "#advanced", "#placeactions", "#media", "#compose"),
@@ -241,8 +315,13 @@ object SampleCatalogRegistry {
                 "AdvancedPlaceDetailsCompactFragment.applySearchMediaOptions(options)",
                 "AdvancedPlaceDetailsCompact(placeId, searchMediaOptions, searchReviewsOptions, mainActions)",
             ),
-            purpose = "Demonstrates the AdvancedPlaceDetailsCompactFragment (Views) and AdvancedPlaceDetailsCompact composable (Compose) with custom PlaceAction buttons (Call, Website, Directions, Open in Maps) and filtered media/review options.",
-            successCriteria = "• Tapping a POI on the map loads the Advanced Place Details card with custom action buttons and media options.",
+            purpose =
+            "Demonstrates the AdvancedPlaceDetailsCompactFragment (Views) and AdvancedPlaceDetailsCompact " +
+                "composable (Compose) with custom PlaceAction buttons (Call, Website, Directions, Open in Maps) " +
+                "and filtered media/review options.",
+            successCriteria =
+            "• Tapping a POI on the map loads the Advanced Place Details card with custom action buttons and " +
+                "media options.",
             failureIndicators = "• Advanced Place Details card fails to load or action buttons are missing.",
             kotlinActivity = "com.example.placedetailsuikit.advanced.AdvancedConfigurablePlaceDetailsActivity",
             javaActivity = null,
@@ -251,7 +330,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesuikit3d.MainActivity",
             title = "Places UI Kit on 3D Maps",
-            description = "Immersive 3D Map (Map3DView) integrated with PlaceDetailsCompactFragment and camera fly-to animations.",
+            description =
+            "Immersive 3D Map (Map3DView) integrated with PlaceDetailsCompactFragment and camera fly-to " +
+                "animations.",
             category = "Places UI Kit & 3D",
             complexity = Complexity.ADVANCED,
             tags = listOf("#maps3d", "#uikit", "#3d", "#camera", "#compose"),
@@ -262,8 +343,12 @@ object SampleCatalogRegistry {
                 "PlaceDetailsCompactFragment.newInstance(ALL_CONTENT, orientation)",
                 "PlaceDetailsCompactFragment.loadWithPlaceId(placeId)",
             ),
-            purpose = "Demonstrates combining the Google Maps 3D SDK (Map3DView and GoogleMap3D camera fly-to animations) with the Places UI Kit PlaceDetailsCompactFragment in a Jetpack Compose application.",
-            successCriteria = "• 3D terrain and buildings render around the initial landmark.\n• Tapping a 3D place marker/POI flies the 3D camera to the location and opens the PlaceDetailsCompactFragment card.",
+            purpose =
+            "Demonstrates combining the Google Maps 3D SDK (Map3DView and GoogleMap3D camera fly-to " +
+                "animations) with the Places UI Kit PlaceDetailsCompactFragment in a Jetpack Compose application.",
+            successCriteria =
+            "• 3D terrain and buildings render around the initial landmark.\n• Tapping a 3D place marker/POI " +
+                "flies the 3D camera to the location and opens the PlaceDetailsCompactFragment card.",
             failureIndicators = "• 3D map remains blank or tapping a POI does not open the Place Details card.",
             kotlinActivity = null,
             javaActivity = null,
@@ -276,21 +361,40 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.TextAndNearbySearchActivity",
             title = "Text Search & Nearby Search",
-            description = "Querying places with SearchByTextRequest and SearchNearbyRequest using CircularBounds, type filtering, and openNow constraints.",
+            description =
+            "Querying places with SearchByTextRequest and SearchNearbyRequest using CircularBounds, type " +
+                "filtering, and openNow constraints.",
             category = "Nearby Search",
             complexity = Complexity.ADVANCED,
-            tags = listOf("#textsearch", "#nearby", "#searchbytext", "#searchnearby", "#circularbounds", "#compose", "#ktx"),
+            tags = listOf(
+                "#textsearch",
+                "#nearby",
+                "#searchbytext",
+                "#searchnearby",
+                "#circularbounds",
+                "#compose",
+                "#ktx",
+            ),
             apiCalls = listOf(
-                "SearchByTextRequest.builder(query, placeFields).setLocationBias(bounds).setIncludedType(type).setOpenNow(openNow).build()",
+                "SearchByTextRequest.builder(query, placeFields)" +
+                    ".setLocationBias(bounds).setIncludedType(type).setOpenNow(openNow).build()",
                 "PlacesClient.searchByText(request)",
                 "SearchNearbyRequest.builder(bounds, placeFields).setIncludedTypes(listOf(type)).build()",
                 "PlacesClient.searchNearby(request)",
                 "PlacesClient.awaitSearchByText(textQuery, placeFields) { ... }",
                 "PlacesClient.awaitSearchNearby(locationRestriction, placeFields) { ... }",
             ),
-            purpose = "Demonstrates side-by-side Text Search (SearchByTextRequest / awaitSearchByText) and Nearby Search (SearchNearbyRequest / awaitSearchNearby) with CircularBounds, place type filtering, and openNow constraints across Kotlin Views, Java Views, and Jetpack Compose + KTX.",
-            successCriteria = "• Tapping 'Search By Text' / 'awaitSearchByText' executes a text search with the configured query, CircularBounds location bias, includedType, and openNow filter.\n• Tapping 'Search Nearby' / 'awaitSearchNearby' executes a nearby search within the CircularBounds restriction.",
-            failureIndicators = "• Blank query or non-positive radius fails to show a validation message.\n• Valid search requests throw an unhandled exception.",
+            purpose =
+            "Demonstrates side-by-side Text Search (SearchByTextRequest / awaitSearchByText) and Nearby " +
+                "Search (SearchNearbyRequest / awaitSearchNearby) with CircularBounds, place type filtering, and " +
+                "openNow constraints across Kotlin Views, Java Views, and Jetpack Compose + KTX.",
+            successCriteria =
+            "• Tapping 'Search By Text' / 'awaitSearchByText' executes a text search with the configured " +
+                "query, CircularBounds location bias, includedType, and openNow filter.\n• Tapping 'Search " +
+                "Nearby' / 'awaitSearchNearby' executes a nearby search within the CircularBounds restriction.",
+            failureIndicators =
+            "• Blank query or non-positive radius fails to show a validation message.\n• Valid search " +
+                "requests throw an unhandled exception.",
             kotlinActivity = "com.example.placesdemo.TextAndNearbySearchActivity",
             javaActivity = "com.example.placesdemo.TextAndNearbySearchActivity",
             composeActivity = "com.google.places.android.ktx.demo.PlacesTextAndNearbySearchDemoActivity",
@@ -298,7 +402,8 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.example.placesdemo.CurrentPlaceActivity",
             title = "Nearby Search (SearchNearbyRequest)",
-            description = "Searching for nearby places within a circular geographic bound using PlacesClient.searchNearby.",
+            description =
+            "Searching for nearby places within a circular geographic bound using PlacesClient.searchNearby.",
             category = "Nearby Search",
             complexity = Complexity.SIMPLE,
             tags = listOf("#nearby", "#searchnearby", "#circularbounds", "#location"),
@@ -307,8 +412,12 @@ object SampleCatalogRegistry {
                 "SearchNearbyRequest.newInstance(locationRestriction, placeFields)",
                 "PlacesClient.searchNearby(request)",
             ),
-            purpose = "Demonstrates querying nearby places within a CircularBounds region using SearchNearbyRequest and customizable Place.Field selections.",
-            successCriteria = "• Tapping 'Find Current / Nearby Place' requests location permission (if needed) and executes PlacesClient.searchNearby, listing returned places in the response view.",
+            purpose =
+            "Demonstrates querying nearby places within a CircularBounds region using SearchNearbyRequest and " +
+                "customizable Place.Field selections.",
+            successCriteria =
+            "• Tapping 'Find Current / Nearby Place' requests location permission (if needed) and executes " +
+                "PlacesClient.searchNearby, listing returned places in the response view.",
             failureIndicators = "• Permission prompt fails or searchNearby returns an unhandled error.",
             kotlinActivity = "com.example.placesdemo.CurrentPlaceActivity",
             javaActivity = "com.example.placesdemo.CurrentPlaceActivity",
@@ -321,7 +430,9 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.google.places.kotlin.GetStartedActivity",
             title = "Snippet: Get Started & Initialize SDK",
-            description = "DevSite documentation snippet showing Places.initializeWithNewPlacesApiEnabled and Places.createClient.",
+            description =
+            "DevSite documentation snippet showing Places.initializeWithNewPlacesApiEnabled and " +
+                "Places.createClient.",
             category = "Documentation Snippets",
             complexity = Complexity.SNIPPET,
             tags = listOf("#snippet", "#init", "#getstarted", "#placesclient"),
@@ -329,8 +440,12 @@ object SampleCatalogRegistry {
                 "Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)",
                 "Places.createClient(context)",
             ),
-            purpose = "Canonical DevSite documentation snippet demonstrating how to initialize the Places SDK with the New Places API enabled and create a PlacesClient instance.",
-            successCriteria = "• Activity launches cleanly, initializes Places SDK with the configured API key, and creates a PlacesClient without error.",
+            purpose =
+            "Canonical DevSite documentation snippet demonstrating how to initialize the Places SDK with the " +
+                "New Places API enabled and create a PlacesClient instance.",
+            successCriteria =
+            "• Activity launches cleanly, initializes Places SDK with the configured API key, and creates a " +
+                "PlacesClient without error.",
             failureIndicators = "• Activity crashes or shows an unconfigured API key toast.",
             kotlinActivity = "com.google.places.kotlin.GetStartedActivity",
             javaActivity = "com.google.places.GetStartedActivity",
@@ -349,7 +464,9 @@ object SampleCatalogRegistry {
                 "FindAutocompletePredictionsRequest.builder()",
                 "PlacesClient.findAutocompletePredictions(request)",
             ),
-            purpose = "Canonical DevSite code snippet illustrating PlaceAutocomplete intent launching and programmatic prediction queries in Kotlin and Java.",
+            purpose =
+            "Canonical DevSite code snippet illustrating PlaceAutocomplete intent launching and programmatic " +
+                "prediction queries in Kotlin and Java.",
             successCriteria = "• Activity launches and executes the Place Autocomplete snippet flow without error.",
             failureIndicators = "• Crash or missing resource on launch.",
             kotlinActivity = "com.google.places.kotlin.PlaceAutocompleteActivity",
@@ -386,7 +503,9 @@ object SampleCatalogRegistry {
                 "FetchResolvedPhotoUriRequest.builder(photoMetadata).setMaxWidth(500).setMaxHeight(300).build()",
                 "PlacesClient.fetchResolvedPhotoUri(photoRequest)",
             ),
-            purpose = "Canonical DevSite code snippet demonstrating how to retrieve PhotoMetadata from a Place and resolve a photo URI via FetchResolvedPhotoUriRequest.",
+            purpose =
+            "Canonical DevSite code snippet demonstrating how to retrieve PhotoMetadata from a Place and " +
+                "resolve a photo URI via FetchResolvedPhotoUriRequest.",
             successCriteria = "• Activity launches cleanly and executes the Place Photos snippet.",
             failureIndicators = "• Crash on launch.",
             kotlinActivity = "com.google.places.kotlin.PlacePhotosActivity",
@@ -405,7 +524,9 @@ object SampleCatalogRegistry {
                 "SearchNearbyRequest.builder(locationRestriction, placeFields).build()",
                 "PlacesClient.searchNearby(request)",
             ),
-            purpose = "Canonical DevSite code snippet demonstrating how to search for nearby places around a coordinate using SearchNearbyRequest.",
+            purpose =
+            "Canonical DevSite code snippet demonstrating how to search for nearby places around a coordinate " +
+                "using SearchNearbyRequest.",
             successCriteria = "• Activity launches cleanly and demonstrates the SearchNearbyRequest snippet.",
             failureIndicators = "• Crash on launch.",
             kotlinActivity = "com.google.places.kotlin.CurrentPlaceActivity",
@@ -424,7 +545,9 @@ object SampleCatalogRegistry {
                 "IsOpenRequest.newInstance(placeId, utcTimeMillis)",
                 "PlacesClient.isOpen(request)",
             ),
-            purpose = "Canonical DevSite code snippet demonstrating how to check whether a place is currently open or open at a specific timestamp.",
+            purpose =
+            "Canonical DevSite code snippet demonstrating how to check whether a place is currently open or " +
+                "open at a specific timestamp.",
             successCriteria = "• Activity launches cleanly and demonstrates the IsOpenRequest snippet.",
             failureIndicators = "• Crash on launch.",
             kotlinActivity = "com.google.places.kotlin.PlaceIsOpenActivity",
@@ -434,7 +557,8 @@ object SampleCatalogRegistry {
         SampleItem(
             id = "com.google.places.kotlin.PlacesIconActivity",
             title = "Snippet: Place Icon & Background Color",
-            description = "DevSite documentation snippet for rendering a Place's thematic icon mask and background color.",
+            description =
+            "DevSite documentation snippet for rendering a Place's thematic icon mask and background color.",
             category = "Documentation Snippets",
             complexity = Complexity.SNIPPET,
             tags = listOf("#snippet", "#icons", "#placedetails"),
@@ -444,7 +568,9 @@ object SampleCatalogRegistry {
                 "Place.iconMaskUrl",
                 "Place.iconBackgroundColor",
             ),
-            purpose = "Canonical DevSite code snippet demonstrating how to fetch and render a Place's icon mask URL and background color.",
+            purpose =
+            "Canonical DevSite code snippet demonstrating how to fetch and render a Place's icon mask URL and " +
+                "background color.",
             successCriteria = "• Activity launches cleanly and demonstrates the Place icon snippet.",
             failureIndicators = "• Crash on launch.",
             kotlinActivity = "com.google.places.kotlin.PlacesIconActivity",

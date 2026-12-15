@@ -108,7 +108,8 @@ class SampleCatalogRegistryTest {
         assertThat(byJavaClass?.javaActivity)
             .isEqualTo("com.example.placesdemo.programmatic_autocomplete.ProgrammaticAutocompleteToolbarActivity")
 
-        // 5. Text & Nearby Search across all 3 frameworks (CLI -Psample=TextAndNearbySearchActivity or PlacesTextAndNearbySearchDemoActivity)
+        // 5. Text & Nearby Search across all 3 frameworks
+        // (CLI -Psample=TextAndNearbySearchActivity or PlacesTextAndNearbySearchDemoActivity)
         val byTextSearch = SampleCatalogRegistry.findById("TextAndNearbySearchActivity")
         assertThat(byTextSearch).isNotNull()
         assertThat(byTextSearch?.kotlinActivity).isEqualTo("com.example.placesdemo.TextAndNearbySearchActivity")

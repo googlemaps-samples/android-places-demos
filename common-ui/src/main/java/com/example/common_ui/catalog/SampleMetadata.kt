@@ -92,7 +92,8 @@ enum class ReviewStatus(val displayName: String) : Serializable {
     ;
 
     companion object {
-        fun fromString(value: String?): ReviewStatus = entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: UNCHECKED
+        fun fromString(value: String?): ReviewStatus =
+            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: UNCHECKED
     }
 }
 
@@ -144,7 +145,11 @@ data class SampleItem(
     /**
      * Returns all frameworks implemented by this sample other than [currentFramework].
      */
-    fun getAlternativeFrameworks(currentFramework: Framework): List<Framework> = Framework.entries.filter { it != currentFramework && getActivityForFramework(it) != null }
+    fun getAlternativeFrameworks(currentFramework: Framework): List<Framework> = Framework.entries.filter {
+        it !=
+            currentFramework &&
+            getActivityForFramework(it) != null
+    }
 
     /**
      * Formats the sample's purpose, verification criteria, and failure indicators as HTML.
@@ -174,28 +179,29 @@ data class SampleItem(
          * Resolves the Android application package ID that hosts [activityClassName] for [framework].
          */
         @JvmStatic
-        fun resolveTargetPackage(activityClassName: String, framework: Framework, fallbackPackage: String): String = when {
-            activityClassName.startsWith("com.example.placesdemo.") -> {
-                if (framework == Framework.JAVA_VIEWS) {
-                    "com.example.placesdemo.java"
-                } else {
-                    "com.example.placesdemo"
+        fun resolveTargetPackage(activityClassName: String, framework: Framework, fallbackPackage: String): String =
+            when {
+                activityClassName.startsWith("com.example.placesdemo.") -> {
+                    if (framework == Framework.JAVA_VIEWS) {
+                        "com.example.placesdemo.java"
+                    } else {
+                        "com.example.placesdemo"
+                    }
                 }
+
+                activityClassName.startsWith("com.example.placedetailsuikit.") -> "com.example.placedetailsuikit"
+
+                activityClassName.startsWith(
+                    "com.google.places.android.ktx.demo.",
+                ) -> "com.google.maps.android.ktx.demo"
+
+                activityClassName.startsWith("com.example.placedetailscompose.") -> "com.example.placedetailscompose"
+
+                activityClassName.startsWith("com.example.placesuikit3d.") -> "com.example.placesuikit3d"
+
+                activityClassName.startsWith("com.google.places.") -> "com.google.places"
+
+                else -> fallbackPackage
             }
-
-            activityClassName.startsWith("com.example.placedetailsuikit.") -> "com.example.placedetailsuikit"
-
-            activityClassName.startsWith(
-                "com.google.places.android.ktx.demo.",
-            ) -> "com.google.maps.android.ktx.demo"
-
-            activityClassName.startsWith("com.example.placedetailscompose.") -> "com.example.placedetailscompose"
-
-            activityClassName.startsWith("com.example.placesuikit3d.") -> "com.example.placesuikit3d"
-
-            activityClassName.startsWith("com.google.places.") -> "com.google.places"
-
-            else -> fallbackPackage
-        }
     }
 }

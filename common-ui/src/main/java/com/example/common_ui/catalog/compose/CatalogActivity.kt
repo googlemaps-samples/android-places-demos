@@ -36,7 +36,8 @@ import com.example.common_ui.catalog.ui.UnifiedCatalogActivity
  *
  * Also supports direct CLI / ADB auto-launching of any sample via intent extras:
  * - `extra_launch_sample`: sample ID, activity class name, or title
- * - `extra_framework`: optional framework (`KOTLIN_VIEWS`, `JAVA_VIEWS`, `KOTLIN_COMPOSE`, or shorthand `kotlin`, `java`, `compose`)
+ * - `extra_framework`: optional framework (`KOTLIN_VIEWS`, `JAVA_VIEWS`, `KOTLIN_COMPOSE`,
+ *   or shorthand `kotlin`, `java`, `compose`)
  */
 open class CatalogActivity : ComponentActivity() {
 
@@ -163,14 +164,16 @@ open class CatalogActivity : ComponentActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "${framework.displayName} app ($targetPackage) is not installed.\nRun ./gradlew installAllDebug to install all modules.",
+                    "${framework.displayName} app ($targetPackage) is not installed.\n" +
+                        "Run ./gradlew installAllDebug to install all modules.",
                     Toast.LENGTH_LONG,
                 ).show()
             }
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(
                 this,
-                "${framework.displayName} app ($targetPackage) is not installed.\nRun ./gradlew installAllDebug to install all modules.",
+                "${framework.displayName} app ($targetPackage) is not installed.\n" +
+                    "Run ./gradlew installAllDebug to install all modules.",
                 Toast.LENGTH_LONG,
             ).show()
         } catch (e: Exception) {

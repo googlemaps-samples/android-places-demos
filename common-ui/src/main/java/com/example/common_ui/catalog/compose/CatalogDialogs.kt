@@ -136,7 +136,8 @@ fun ClearEvaluationsDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         title = { Text("Reset All Review Evaluations?") },
         text = {
             Text(
-                "This will reset all ratings, status marks, and reviewer notes across all Kotlin and Java samples back to Unchecked.",
+                "This will reset all ratings, status marks, and reviewer notes across all " +
+                    "Kotlin and Java samples back to Unchecked.",
             )
         },
         confirmButton = {

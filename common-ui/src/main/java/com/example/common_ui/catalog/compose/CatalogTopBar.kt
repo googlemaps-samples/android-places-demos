@@ -79,7 +79,11 @@ fun CatalogTopBar(
                 )
                 Text(
                     text = if (isReviewerMode) {
-                        val filterSummary = if (selectedStatusFilter == ReviewStatus.UNCHECKED) " • ⚪ Unchecked Only" else ""
+                        val filterSummary = if (selectedStatusFilter == ReviewStatus.UNCHECKED) {
+                            " • ⚪ Unchecked Only"
+                        } else {
+                            ""
+                        }
                         "${selectedFramework.displayName} • $sampleCount samples$filterSummary"
                     } else {
                         "Unified Multi-Framework Catalog • $sampleCount samples"
@@ -109,7 +113,11 @@ fun CatalogTopBar(
                                 },
                             ),
                             contentDescription = "Filter Unchecked Only",
-                            tint = if (selectedStatusFilter == ReviewStatus.UNCHECKED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (selectedStatusFilter == ReviewStatus.UNCHECKED) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             modifier = Modifier.size(24.dp),
                         )
                     }
@@ -180,7 +188,13 @@ fun CatalogTopBar(
                         }
                         DropdownMenuItem(
                             text = {
-                                Text(if (selectedStatusFilter == ReviewStatus.UNCHECKED) "Show All Samples" else "⚪ Show Unchecked Only")
+                                Text(
+                                    if (selectedStatusFilter == ReviewStatus.UNCHECKED) {
+                                        "Show All Samples"
+                                    } else {
+                                        "⚪ Show Unchecked Only"
+                                    },
+                                )
                             },
                             onClick = {
                                 showMoreMenu = false
@@ -192,7 +206,13 @@ fun CatalogTopBar(
                     if (onSwitchMode != null) {
                         DropdownMenuItem(
                             text = {
-                                Text(if (isReviewerMode) "📱 Switch to Developer Mode" else "🛠️ Switch to Reviewer Mode")
+                                Text(
+                                    if (isReviewerMode) {
+                                        "📱 Switch to Developer Mode"
+                                    } else {
+                                        "🛠️ Switch to Reviewer Mode"
+                                    },
+                                )
                             },
                             onClick = {
                                 showMoreMenu = false
