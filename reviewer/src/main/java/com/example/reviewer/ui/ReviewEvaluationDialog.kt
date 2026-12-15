@@ -51,8 +51,12 @@ import com.example.common_ui.catalog.SampleItem
 import com.example.reviewer.compose.ReviewerActivity
 import com.example.reviewer.repository.SampleReviewRepository
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import android.R as AndroidR
 import com.google.android.material.R as MaterialR
@@ -116,6 +120,13 @@ object ReviewEvaluationDialog {
         val displayMetrics = activity.resources.displayMetrics
         val dialogMaxHeight = (displayMetrics.heightPixels * 0.88).toInt()
 
+        val surfaceColor = MaterialColors.getColor(activity, MaterialR.attr.colorSurface, Color.WHITE)
+        val surfaceVariantColor = MaterialColors.getColor(
+            activity,
+            MaterialR.attr.colorSurfaceVariant,
+            Color.parseColor("#F5F5F7"),
+        )
+
         // Main Dialog Root Layout (Vertical)
         val rootLayout = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -123,7 +134,7 @@ object ReviewEvaluationDialog {
                 (displayMetrics.widthPixels * 0.94).toInt(),
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(surfaceColor)
         }
 
         // 1. Header Bar (Pinned Top)
@@ -131,7 +142,7 @@ object ReviewEvaluationDialog {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(40, 32, 24, 20)
-            setBackgroundColor(Color.parseColor("#F5F5F7"))
+            setBackgroundColor(surfaceVariantColor)
         }
 
         val titleCol = LinearLayout(activity).apply {
@@ -233,17 +244,18 @@ object ReviewEvaluationDialog {
             }
             toolsScroll.addView(toolsLayout)
 
-            fun createEmojiBtn(emoji: String, tooltip: String, minWidthDp: Int = 46): MaterialButton = MaterialButton(activity, null, MaterialR.attr.materialButtonOutlinedStyle).apply {
-                text = emoji
-                textSize = 17f
-                setPadding(16, 6, 16, 6)
-                minimumWidth = (minWidthDp * resources.displayMetrics.density).toInt()
-                strokeWidth = (1.5f * resources.displayMetrics.density).toInt()
-                strokeColor = ColorStateList.valueOf(Color.parseColor("#CFD8DC"))
-                setBackgroundColor(Color.TRANSPARENT)
-                TooltipCompat.setTooltipText(this, tooltip)
-                contentDescription = tooltip
-            }
+            fun createEmojiBtn(emoji: String, tooltip: String, minWidthDp: Int = 46): MaterialButton =
+                MaterialButton(activity, null, MaterialR.attr.materialButtonOutlinedStyle).apply {
+                    text = emoji
+                    textSize = 17f
+                    setPadding(16, 6, 16, 6)
+                    minimumWidth = (minWidthDp * resources.displayMetrics.density).toInt()
+                    strokeWidth = (1.5f * resources.displayMetrics.density).toInt()
+                    strokeColor = ColorStateList.valueOf(Color.parseColor("#CFD8DC"))
+                    setBackgroundColor(Color.TRANSPARENT)
+                    TooltipCompat.setTooltipText(this, tooltip)
+                    contentDescription = tooltip
+                }
 
             val penBtn = createEmojiBtn("🔴", "Draw Red Circle").apply { minWidth = 140 }
             val highlightBtn = createEmojiBtn("🟡", "Yellow Highlighter").apply { minWidth = 140 }
@@ -479,17 +491,26 @@ object ReviewEvaluationDialog {
             }
             layoutParams = params
             setOnClickListener {
+                isEnabled = false
                 val notes = input.text.toString().trim()
-                var screenshotPath: String? = null
-                if (canvasView != null) {
-                    val finalBitmap = canvasView.createAnnotatedBitmap() ?: capturedBitmap
-                    if (finalBitmap != null) {
-                        val savedFile = ScreenCaptureHelper.saveBitmap(activity, finalBitmap, sample.id)
-                        screenshotPath = savedFile.absolutePath
-                    }
+                val finalBitmap = if (canvasView != null) {
+                    canvasView.createAnnotatedBitmap() ?: capturedBitmap
+                } else {
+                    null
                 }
-                repository.saveEvaluation(targetFqcn, status, notes, sample, screenshotPath) {
-                    dialog.dismiss()
+                val saveScope = lifecycleOwner?.lifecycleScope ?: CoroutineScope(Dispatchers.Main.immediate)
+                saveScope.launch {
+                    val screenshotPath = if (finalBitmap != null) {
+                        withContext(Dispatchers.IO) {
+                            ScreenCaptureHelper.saveBitmap(activity, finalBitmap, sample.id).absolutePath
+                        }
+                    } else {
+                        null
+                    }
+                    repository.saveEvaluationDirect(targetFqcn, status, notes, sample, screenshotPath)
+                    if (dialog.isShowing) {
+                        dialog.dismiss()
+                    }
                     showUndoSnackbar(activity, targetFqcn, sample, framework, status, repository)
                 }
             }
@@ -506,17 +527,26 @@ object ReviewEvaluationDialog {
             setTextColor(Color.WHITE)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.35f)
             setOnClickListener {
+                isEnabled = false
                 val notes = input.text.toString().trim()
-                var screenshotPath: String? = null
-                if (canvasView != null) {
-                    val finalBitmap = canvasView.createAnnotatedBitmap() ?: capturedBitmap
-                    if (finalBitmap != null) {
-                        val savedFile = ScreenCaptureHelper.saveBitmap(activity, finalBitmap, sample.id)
-                        screenshotPath = savedFile.absolutePath
-                    }
+                val finalBitmap = if (canvasView != null) {
+                    canvasView.createAnnotatedBitmap() ?: capturedBitmap
+                } else {
+                    null
                 }
-                repository.saveEvaluation(targetFqcn, status, notes, sample, screenshotPath) {
-                    dialog.dismiss()
+                val saveScope = lifecycleOwner?.lifecycleScope ?: CoroutineScope(Dispatchers.Main.immediate)
+                saveScope.launch {
+                    val screenshotPath = if (finalBitmap != null) {
+                        withContext(Dispatchers.IO) {
+                            ScreenCaptureHelper.saveBitmap(activity, finalBitmap, sample.id).absolutePath
+                        }
+                    } else {
+                        null
+                    }
+                    repository.saveEvaluationDirect(targetFqcn, status, notes, sample, screenshotPath)
+                    if (dialog.isShowing) {
+                        dialog.dismiss()
+                    }
                     advanceToNextUnchecked(activity, sample, framework, repository)
                 }
             }

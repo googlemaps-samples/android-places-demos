@@ -28,14 +28,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Manifest-registered broadcast receiver that allows CI, automation scripts, and ADB commands
- * to:
+ * Debug-only manifest-registered broadcast receiver that allows CI, automation scripts, and ADB
+ * commands to manage sample evaluations. Since API 26 implicit broadcasts do not reach manifest
+ * receivers, always pass `-p <applicationId>` (e.g. `-p com.example.placesdemo`):
  * 1. Record evaluations into Room DB:
- *    `adb shell am broadcast -a com.google.maps.RECORD_EVALUATION --es fqcn "<FQCN>" --es status "<PASSING|NEEDS_WORK|UNCHECKED>" --es notes "<notes>" [--es screenshot "<path>"]`
+ *    `adb shell am broadcast -p <applicationId> -a com.google.maps.RECORD_EVALUATION`
+ *    `--es fqcn "<FQCN>" --es status "<PASSING|NEEDS_WORK|UNCHECKED>" --es notes "<notes>"`
  * 2. Clear all evaluations and screenshots:
- *    `adb shell am broadcast -a com.google.maps.CLEAR_EVALUATIONS`
+ *    `adb shell am broadcast -p <applicationId> -a com.google.maps.CLEAR_EVALUATIONS`
  * 3. Export the latest evaluation report:
- *    `adb shell am broadcast -a com.google.maps.EXPORT_EVALUATIONS`
+ *    `adb shell am broadcast -p <applicationId> -a com.google.maps.EXPORT_EVALUATIONS`
  */
 class EvaluationExportReceiver : BroadcastReceiver() {
 

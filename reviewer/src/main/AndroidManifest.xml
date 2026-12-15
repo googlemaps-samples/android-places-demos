@@ -14,50 +14,8 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
-
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <queries>
-        <package android:name="com.example.placesdemo" />
-        <package android:name="com.example.placesdemo.java" />
-        <package android:name="com.example.placedetailsuikit" />
-        <package android:name="com.google.maps.android.ktx.demo" />
-        <package android:name="com.example.placedetailscompose" />
-        <package android:name="com.example.placesuikit3d" />
-        <package android:name="com.google.places" />
-    </queries>
-
-    <application>
-        <activity
-            android:name="com.example.reviewer.compose.ReviewerActivity"
-            android:exported="true"
-            android:label="GMP Sample Reviewer"
-            android:theme="@style/Theme.Material3.DayNight.NoActionBar">
-            <intent-filter>
-                <action android:name="com.google.maps.SAMPLE_REVIEWER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
-        <receiver
-            android:name="com.example.reviewer.repository.EvaluationExportReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.google.maps.EXPORT_EVALUATIONS" />
-                <action android:name="com.google.maps.RECORD_EVALUATION" />
-                <action android:name="com.google.maps.CLEAR_EVALUATIONS" />
-            </intent-filter>
-        </receiver>
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-    </application>
-
-</manifest>
+<!--
+  Reviewer components (ReviewerActivity, EvaluationExportReceiver, FileProvider) are declared only
+  in src/debug/AndroidManifest.xml so release builds never expose exported QA entrypoints.
+-->
+<manifest />

@@ -175,71 +175,73 @@ class SampleReviewRepository private constructor(
         }
     }
 
-    suspend fun getNextUncheckedSample(currentSampleId: String?, framework: Framework): SampleItem? = withContext(Dispatchers.IO) {
-        val evaluations = dao.getAllEvaluations().associateBy { it.sampleId }
-        val eligibleSamples = SampleCatalogRegistry.SAMPLES.filter {
-            it.getActivityForFramework(framework) != null
-        }
-        if (eligibleSamples.isEmpty()) return@withContext null
+    suspend fun getNextUncheckedSample(currentSampleId: String?, framework: Framework): SampleItem? =
+        withContext(Dispatchers.IO) {
+            val evaluations = dao.getAllEvaluations().associateBy { it.sampleId }
+            val eligibleSamples = SampleCatalogRegistry.SAMPLES.filter {
+                it.getActivityForFramework(framework) != null
+            }
+            if (eligibleSamples.isEmpty()) return@withContext null
 
-        val uncheckedSamples = eligibleSamples.filter { sample ->
-            val fqcn = sample.getTargetFqcn(framework)
-            val eval = evaluations[fqcn]
-            eval == null || eval.status == ReviewStatus.UNCHECKED.name
-        }
-        if (uncheckedSamples.isEmpty()) return@withContext null
+            val uncheckedSamples = eligibleSamples.filter { sample ->
+                val fqcn = sample.getTargetFqcn(framework)
+                val eval = evaluations[fqcn]
+                eval == null || eval.status == ReviewStatus.UNCHECKED.name
+            }
+            if (uncheckedSamples.isEmpty()) return@withContext null
 
-        if (currentSampleId == null) {
-            return@withContext uncheckedSamples.first()
+            if (currentSampleId == null) {
+                return@withContext uncheckedSamples.first()
+            }
+
+            val currentIndex = eligibleSamples.indexOfFirst {
+                it.id == currentSampleId || it.getTargetFqcn(framework) == currentSampleId
+            }
+
+            if (currentIndex == -1) {
+                return@withContext uncheckedSamples.first()
+            }
+
+            // Search forward after current sample
+            for (i in (currentIndex + 1) until eligibleSamples.size) {
+                val sample = eligibleSamples[i]
+                val fqcn = sample.getTargetFqcn(framework)
+                val eval = evaluations[fqcn]
+                if (eval == null || eval.status == ReviewStatus.UNCHECKED.name) {
+                    return@withContext sample
+                }
+            }
+
+            // Wrap around from beginning up to current sample
+            for (i in 0 until currentIndex) {
+                val sample = eligibleSamples[i]
+                val fqcn = sample.getTargetFqcn(framework)
+                val eval = evaluations[fqcn]
+                if (eval == null || eval.status == ReviewStatus.UNCHECKED.name) {
+                    return@withContext sample
+                }
+            }
+
+            return@withContext null
         }
 
-        val currentIndex = eligibleSamples.indexOfFirst {
-            it.id == currentSampleId || it.getTargetFqcn(framework) == currentSampleId
-        }
+    suspend fun getPreviousSample(currentSampleId: String?, framework: Framework): SampleItem? =
+        withContext(Dispatchers.IO) {
+            val eligibleSamples = SampleCatalogRegistry.SAMPLES.filter {
+                it.getActivityForFramework(framework) != null
+            }
+            if (eligibleSamples.isEmpty()) return@withContext null
 
-        if (currentIndex == -1) {
-            return@withContext uncheckedSamples.first()
-        }
+            val currentIndex = eligibleSamples.indexOfFirst {
+                it.id == currentSampleId || it.getTargetFqcn(framework) == currentSampleId
+            }
 
-        // Search forward after current sample
-        for (i in (currentIndex + 1) until eligibleSamples.size) {
-            val sample = eligibleSamples[i]
-            val fqcn = sample.getTargetFqcn(framework)
-            val eval = evaluations[fqcn]
-            if (eval == null || eval.status == ReviewStatus.UNCHECKED.name) {
-                return@withContext sample
+            if (currentIndex <= 0) {
+                return@withContext eligibleSamples.last()
+            } else {
+                return@withContext eligibleSamples[currentIndex - 1]
             }
         }
-
-        // Wrap around from beginning up to current sample
-        for (i in 0 until currentIndex) {
-            val sample = eligibleSamples[i]
-            val fqcn = sample.getTargetFqcn(framework)
-            val eval = evaluations[fqcn]
-            if (eval == null || eval.status == ReviewStatus.UNCHECKED.name) {
-                return@withContext sample
-            }
-        }
-
-        return@withContext null
-    }
-
-    suspend fun getPreviousSample(currentSampleId: String?, framework: Framework): SampleItem? = withContext(Dispatchers.IO) {
-        val eligibleSamples = SampleCatalogRegistry.SAMPLES.filter {
-            it.getActivityForFramework(framework) != null
-        }
-        if (eligibleSamples.isEmpty()) return@withContext null
-
-        val currentIndex = eligibleSamples.indexOfFirst {
-            it.id == currentSampleId || it.getTargetFqcn(framework) == currentSampleId
-        }
-
-        if (currentIndex <= 0) {
-            return@withContext eligibleSamples.last()
-        } else {
-            return@withContext eligibleSamples[currentIndex - 1]
-        }
-    }
 
     fun getNextUncheckedSampleAsync(currentSampleId: String?, framework: Framework, callback: (SampleItem?) -> Unit) {
         coroutineScope.launch {
@@ -265,15 +267,24 @@ class SampleReviewRepository private constructor(
     }
 
     companion object {
-        val ALL_APP_PACKAGES = listOf(
-            "com.example.placesdemo",
-            "com.example.placesdemo.java",
-            "com.example.placedetailsuikit",
-            "com.google.maps.android.ktx.demo",
-            "com.example.placedetailscompose",
-            "com.example.placesuikit3d",
-            "com.google.places",
-        )
+        val ALL_APP_PACKAGES: List<String> by lazy {
+            SampleCatalogRegistry.SAMPLES
+                .flatMap { sample ->
+                    Framework.entries.mapNotNull { framework ->
+                        val className = sample.getActivityForFramework(framework)
+                        if (className.isNullOrBlank()) {
+                            null
+                        } else {
+                            SampleItem.resolveTargetPackage(
+                                activityClassName = className,
+                                framework = framework,
+                                fallbackPackage = "",
+                            ).takeIf { it.isNotBlank() }
+                        }
+                    }
+                }
+                .distinct()
+        }
 
         @Volatile
         private var INSTANCE: SampleReviewRepository? = null

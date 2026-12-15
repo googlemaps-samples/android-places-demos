@@ -40,6 +40,7 @@ import com.example.common_ui.catalog.ui.UnifiedCatalogActivity
 import com.example.reviewer.repository.SampleReviewRepository
 import kotlinx.coroutines.launch
 import android.R as AndroidR
+import com.example.reviewer.R as ReviewerR
 
 /**
  * Base activity for View-based sample activities that provides:
@@ -95,11 +96,11 @@ open class SamplesBaseActivity : AppCompatActivity() {
 
         if (isReviewerMode) {
             menu.add(0, MENU_PASS, 0, "Good Job (Pass)")
-                .setIcon(R.drawable.ic_thumb_up)
+                .setIcon(ReviewerR.drawable.ic_thumb_up)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 
             menu.add(0, MENU_NEEDS_WORK, 1, "Something's Wrong")
-                .setIcon(R.drawable.ic_warning_bug)
+                .setIcon(ReviewerR.drawable.ic_warning_bug)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 
             menu.add(0, MENU_NEXT_UNCHECKED, 2, "Next Unchecked")
@@ -107,11 +108,11 @@ open class SamplesBaseActivity : AppCompatActivity() {
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 
             menu.add(0, MENU_INFO, 3, "Criteria & Purpose")
-                .setIcon(R.drawable.ic_info_outline)
+                .setIcon(ReviewerR.drawable.ic_info_outline)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
 
             menu.add(0, MENU_PREV_SAMPLE, 4, "Previous Sample")
-                .setIcon(R.drawable.ic_skip_previous)
+                .setIcon(ReviewerR.drawable.ic_skip_previous)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
 
             menu.add(0, MENU_RESET_STATUS, 5, "Reset to Unchecked")
@@ -119,7 +120,7 @@ open class SamplesBaseActivity : AppCompatActivity() {
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         } else {
             menu.add(0, MENU_INFO, 0, "About & APIs")
-                .setIcon(R.drawable.ic_info_outline)
+                .setIcon(ReviewerR.drawable.ic_info_outline)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
 

@@ -94,77 +94,94 @@ class SampleExpectationsBottomSheet : AppCompatDialogFragment() {
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View = ComposeView(requireContext()).apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
-            MaterialTheme {
-                val s = sample
-                if (s != null) {
-                    val repository = remember { SampleReviewRepository.getInstance(context) }
-                    var evaluation by remember { mutableStateOf<SampleEvaluation?>(null) }
-                    val targetFqcn = s.getTargetFqcn(currentFramework)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MaterialTheme {
+                    val s = sample
+                    if (s != null) {
+                        val repository = remember { SampleReviewRepository.getInstance(context) }
+                        var evaluation by remember { mutableStateOf<SampleEvaluation?>(null) }
+                        val targetFqcn = s.getTargetFqcn(currentFramework)
 
-                    LaunchedEffect(s.id) {
-                        evaluation =
-                            (repository.getEvaluation(targetFqcn) ?: repository.getEvaluation(s.id))?.toModel()
-                    }
+                        LaunchedEffect(s.id) {
+                            evaluation =
+                                (repository.getEvaluation(targetFqcn) ?: repository.getEvaluation(s.id))?.toModel()
+                        }
 
-                    SampleDetailContent(
-                        sample = s,
-                        targetFqcn = targetFqcn,
-                        framework = currentFramework,
-                        isReviewerMode = isReviewerMode,
-                        existingEvaluation = evaluation,
-                        onDismiss = { dismiss() },
-                        onSaveEvaluation = { status, notes ->
-                            repository.saveEvaluation(targetFqcn, status, notes, s) {
-                                Toast.makeText(context, "Saved review for ${s.title}", Toast.LENGTH_SHORT).show()
-                                dismiss()
-                            }
-                        },
-                        onSaveAndNext = { status, notes ->
-                            val hostActivity = activity
-                            val scope = (hostActivity as? LifecycleOwner)?.lifecycleScope ?: lifecycleScope
-                            repository.saveEvaluation(targetFqcn, status, notes, s) {
-                                dismiss()
-                                scope.launch {
-                                    val nextSample = repository.getNextUncheckedSample(s.id, currentFramework)
-                                    val act = hostActivity ?: activity
-                                    if (act != null) {
-                                        if (nextSample != null) {
-                                            SampleReviewRepository.launchSample(act, nextSample, currentFramework)
-                                        } else {
-                                            Toast.makeText(
-                                                act,
-                                                "🎉 All ${currentFramework.displayName} samples reviewed!",
-                                                Toast.LENGTH_LONG,
-                                            ).show()
-                                            if (act.isTaskRoot) {
-                                                try {
-                                                    val intent = Intent(act, ReviewerActivity::class.java)
-                                                    act.startActivity(intent)
-                                                } catch (e: Exception) {
-                                                    // Fallback
+                        SampleDetailContent(
+                            sample = s,
+                            targetFqcn = targetFqcn,
+                            framework = currentFramework,
+                            isReviewerMode = isReviewerMode,
+                            existingEvaluation = evaluation,
+                            onDismiss = { dismiss() },
+                            onSaveEvaluation = { status, notes ->
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    repository.saveEvaluationDirect(
+                                        targetFqcn = targetFqcn,
+                                        status = status,
+                                        notes = notes,
+                                        metadata = s,
+                                    )
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "Saved review for ${s.title}",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    dismissAllowingStateLoss()
+                                }
+                            },
+                            onSaveAndNext = { status, notes ->
+                                val hostActivity = activity
+                                val hostScope = (hostActivity as? LifecycleOwner)?.lifecycleScope
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    repository.saveEvaluationDirect(
+                                        targetFqcn = targetFqcn,
+                                        status = status,
+                                        notes = notes,
+                                        metadata = s,
+                                    )
+                                    dismissAllowingStateLoss()
+                                    (hostScope ?: lifecycleScope).launch {
+                                        val nextSample = repository.getNextUncheckedSample(s.id, currentFramework)
+                                        val act = hostActivity ?: activity
+                                        if (act != null) {
+                                            if (nextSample != null) {
+                                                SampleReviewRepository.launchSample(act, nextSample, currentFramework)
+                                            } else {
+                                                Toast.makeText(
+                                                    act,
+                                                    "🎉 All ${currentFramework.displayName} samples reviewed!",
+                                                    Toast.LENGTH_LONG,
+                                                ).show()
+                                                if (act.isTaskRoot) {
+                                                    try {
+                                                        val intent = Intent(act, ReviewerActivity::class.java)
+                                                        act.startActivity(intent)
+                                                    } catch (e: Exception) {
+                                                        // Fallback
+                                                    }
                                                 }
+                                                act.finish()
                                             }
-                                            act.finish()
                                         }
                                     }
                                 }
-                            }
-                        },
-                        onLaunch = { fw ->
-                            dismiss()
-                            val act = activity
-                            if (act != null) {
-                                SampleReviewRepository.launchSample(act, s, fw, isReviewerMode)
-                            } else {
-                                onLaunchRequested?.invoke(s, fw)
-                            }
-                        },
-                    )
+                            },
+                            onLaunch = { fw ->
+                                dismiss()
+                                val act = activity
+                                if (act != null) {
+                                    SampleReviewRepository.launchSample(act, s, fw, isReviewerMode)
+                                } else {
+                                    onLaunchRequested?.invoke(s, fw)
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
-    }
 }
