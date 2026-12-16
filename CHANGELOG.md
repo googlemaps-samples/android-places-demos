@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.1.0](https://github.com/googlemaps-samples/android-places-demos/compare/v4.0.0...v4.1.0) (2026-12-16)
+
+
+### Features
+
+* **catalog:** add :common-ui unified 3-framework sample catalog module ([#1115](https://github.com/googlemaps-samples/android-places-demos/issues/1115)) ([074df98](https://github.com/googlemaps-samples/android-places-demos/commit/074df982bdc54a653bd4a121ac17b91662541880))
+* **samples:** add 3-framework Text and Nearby Search samples with unit tests ([#1114](https://github.com/googlemaps-samples/android-places-demos/issues/1114)) ([8431f0d](https://github.com/googlemaps-samples/android-places-demos/commit/8431f0d93ad1c9c22bec552389a37a0efc570c35))
+* upgrade to Places SDK for Android 6.0.2 and migrate removed legacy APIs ([#1092](https://github.com/googlemaps-samples/android-places-demos/issues/1092)) ([6a1cd28](https://github.com/googlemaps-samples/android-places-demos/commit/6a1cd2859e8c6a83019147e79149642a1c5981c4))
+
 ## [4.0.0](https://github.com/googlemaps-samples/android-places-demos/compare/v3.2.0...v4.0.0) (2026-10-02)
 
 
