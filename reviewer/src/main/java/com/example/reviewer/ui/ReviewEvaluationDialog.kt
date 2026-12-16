@@ -418,35 +418,57 @@ object ReviewEvaluationDialog {
                 Toast.makeText(activity, "🗑️ Cleared all strokes", Toast.LENGTH_SHORT).show()
             }
             systemEditorBtn.setOnClickListener {
-                try {
-                    val merged = canvas.createAnnotatedBitmap() ?: capturedBitmap
-                    val tempFile = ScreenCaptureHelper.saveBitmap(activity, merged, sample.id)
-                    externalEditedFile = tempFile
-                    val uri: Uri = FileProvider.getUriForFile(
-                        activity,
-                        "${activity.packageName}.fileprovider",
-                        tempFile,
-                    )
-                    val editIntent = Intent(Intent.ACTION_EDIT).apply {
-                        setDataAndType(uri, "image/png")
-                        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                val merged = canvas.createAnnotatedBitmap() ?: capturedBitmap
+                val ioScope = lifecycleOwner?.lifecycleScope ?: CoroutineScope(Dispatchers.Main.immediate)
+                systemEditorBtn.isEnabled = false
+                ioScope.launch {
+                    try {
+                        val tempFile = withContext(Dispatchers.IO) {
+                            ScreenCaptureHelper.saveBitmap(activity, merged, sample.id)
+                        }
+                        if (activity.isFinishing || activity.isDestroyed) return@launch
+                        externalEditedFile = tempFile
+                        val uri: Uri = FileProvider.getUriForFile(
+                            activity,
+                            "${activity.packageName}.fileprovider",
+                            tempFile,
+                        )
+                        val editIntent = Intent(Intent.ACTION_EDIT).apply {
+                            setDataAndType(uri, "image/png")
+                            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        }
+                        activity.startActivity(Intent.createChooser(editIntent, "Edit Screenshot with Markup"))
+                        Toast.makeText(activity, "Save in editor, then tap '📥 Reload'", Toast.LENGTH_LONG).show()
+                    } catch (e: Exception) {
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            Toast.makeText(activity, "System editor unavailable: ${e.message}", Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    } finally {
+                        systemEditorBtn.isEnabled = true
                     }
-                    activity.startActivity(Intent.createChooser(editIntent, "Edit Screenshot with Markup"))
-                    Toast.makeText(activity, "Save in editor, then tap '📥 Reload'", Toast.LENGTH_LONG).show()
-                } catch (e: Exception) {
-                    Toast.makeText(activity, "System editor unavailable: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
             reloadEditorBtn.setOnClickListener {
                 val file = externalEditedFile
-                if (file != null && file.exists()) {
-                    val reloadedBitmap = BitmapFactory.decodeFile(file.absolutePath)
+                if (file == null) {
+                    Toast.makeText(activity, "No external edit file found yet", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val ioScope = lifecycleOwner?.lifecycleScope ?: CoroutineScope(Dispatchers.Main.immediate)
+                reloadEditorBtn.isEnabled = false
+                ioScope.launch {
+                    val reloadedBitmap = withContext(Dispatchers.IO) {
+                        if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+                    }
+                    reloadEditorBtn.isEnabled = true
+                    if (activity.isFinishing || activity.isDestroyed || !dialog.isShowing) return@launch
                     if (reloadedBitmap != null) {
                         canvas.setBaseBitmap(reloadedBitmap)
                         Toast.makeText(activity, "📥 Loaded edits from system editor!", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(activity, "No external edit file found yet", Toast.LENGTH_SHORT).show()
                     }
-                } else {
-                    Toast.makeText(activity, "No external edit file found yet", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -458,7 +480,7 @@ object ReviewEvaluationDialog {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(24, 16, 24, 20)
-            setBackgroundColor(Color.parseColor("#F5F5F7"))
+            setBackgroundColor(surfaceVariantColor)
         }
 
         val cancelBtn = MaterialButton(
