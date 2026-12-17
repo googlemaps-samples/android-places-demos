@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.0](https://github.com/googlemaps-samples/android-places-demos/compare/v4.1.0...v4.2.0) (2026-12-17)
+
+
+### Features
+
+* **reviewer:** add :reviewer interactive QA and evaluation module ([#1116](https://github.com/googlemaps-samples/android-places-demos/issues/1116)) ([2bdbdb8](https://github.com/googlemaps-samples/android-places-demos/commit/2bdbdb8d35f97f2a96699e6e8f099778739e203d))
+
 ## [4.1.0](https://github.com/googlemaps-samples/android-places-demos/compare/v4.0.0...v4.1.0) (2026-12-16)
 
 
