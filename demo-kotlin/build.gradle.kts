@@ -49,12 +49,6 @@ android {
         }
     }
     useLibrary("org.apache.http.legacy")
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
 }
 
 dependencies {
@@ -68,8 +62,9 @@ dependencies {
     implementation(libs.viewbinding)
     implementation(libs.multidex)
 
-    // Google Places
+    // Google Places & Maps
     implementation(libs.places)
+    implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
     implementation(libs.android.maps.utils)
 
@@ -79,6 +74,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.google.truth)
     testImplementation(libs.robolectric)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden)
 
     // --- Attribution library ---
     implementation(project(":library"))
