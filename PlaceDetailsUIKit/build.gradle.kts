@@ -119,12 +119,22 @@ dependencies {
     // These libraries are for writing and running tests.
     // `testImplementation` is for local unit tests (running on the JVM).
     testImplementation(libs.junit)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.google.truth)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
     // `androidTestImplementation` is for instrumented tests (running on an Android device or emulator).
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core) // For UI testing with the View system.
     // AndroidX libraries for creating test rules and running tests.
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.maps.testing.visual)
+    androidTestImplementation(libs.androidx.uiautomator)
 
     // --- Compose Testing ---
     // These are specific to testing Jetpack Compose UIs.
