@@ -69,7 +69,7 @@ dependencies {
     implementation(libs.multidex)
     implementation(project(":library"))
     implementation(project(":common-ui"))
-    implementation(project(":reviewer"))
+    debugImplementation(project(":reviewer"))
     // [END_EXCLUDE]
 
     // Places and Maps SDKs

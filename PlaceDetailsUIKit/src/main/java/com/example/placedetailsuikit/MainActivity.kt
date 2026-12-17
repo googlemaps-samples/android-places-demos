@@ -76,7 +76,6 @@ class MainViewModel : ViewModel() {
  * 4. Using the Place ID to load and display place details in a [PlaceDetailsCompactFragment].
  */
 // [START_EXCLUDE silent]
-// [END_EXCLUDE]
 @Sample(
     id = "com.example.placedetailsuikit.MainActivity",
     title = "Place Details UI Kit (Compact & Map Markers)",
@@ -95,7 +94,7 @@ class MainViewModel : ViewModel() {
         "• Tapping a POI opens the Place Details UI Kit compact card with photos, ratings, and details.",
     failureIndicators = "• Map fails to render or tapping a POI does not load the Place Details UI Kit card.",
     framework = Framework.KOTLIN_VIEWS,
-)
+) // [END_EXCLUDE]
 class MainActivity :
     AppCompatActivity(),
     OnMapReadyCallback,

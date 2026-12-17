@@ -107,7 +107,7 @@ dependencies {
     // --- Attribution library & Unified Catalog ---
     implementation(project(":library"))
     implementation(project(":common-ui"))
-    implementation(project(":reviewer"))
+    debugImplementation(project(":reviewer"))
 
     // --- Jetpack Compose ---
     // These libraries are for building UIs with Jetpack Compose.

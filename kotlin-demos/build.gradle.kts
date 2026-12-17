@@ -101,7 +101,7 @@ dependencies {
     // --- Attribution library & Unified Catalog ---
     implementation(project(":library"))
     implementation(project(":common-ui"))
-    implementation(project(":reviewer"))
+    debugImplementation(project(":reviewer"))
 }
 
 

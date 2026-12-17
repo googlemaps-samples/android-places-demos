@@ -17,7 +17,7 @@
 package com.example.placesdemo
 
 import com.example.common_ui.catalog.Framework
-import com.example.reviewer.ui.SamplesBaseActivity
+import com.example.common_ui.catalog.ui.SamplesBaseActivity
 
 /**
  * Base activity for Kotlin Views sample activities in `:demo-kotlin`.
