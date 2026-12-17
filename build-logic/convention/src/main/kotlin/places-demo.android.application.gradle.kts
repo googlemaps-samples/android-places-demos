@@ -40,14 +40,27 @@ android {
         targetSdk = demoTargetSdk
     }
 
-    java {
-        toolchain {
-            languageVersion.set(JavaLanguageVersion.of(17))
-        }
-    }
-
     buildFeatures {
         buildConfig = true
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+// Required by Places SDK 6.1.0 (uses java.lang.MatchException, introduced in Java 21) when running Robolectric tests.
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    providers.systemProperty("maps.golden.record").orNull?.let {
+        systemProperty("maps.golden.record", it)
     }
 }
 
