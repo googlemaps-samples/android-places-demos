@@ -36,20 +36,18 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import com.example.placesdemo.databinding.AutocompleteAddressActivityBinding;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.GoogleMapOptions;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MapStyleOptions;
-import com.google.android.gms.maps.model.Marker;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.AddressComponent;
 import com.google.android.libraries.places.api.model.AddressComponents;
@@ -72,8 +70,8 @@ public class AutocompleteAddressActivity extends AppCompatActivity implements On
     private LatLng coordinates;
     private boolean checkProximity = false;
     private SupportMapFragment mapFragment;
-    private GoogleMap map;
-    private Marker marker;
+    private final AddressConfirmationMapController mapController =
+            new AddressConfirmationMapController();
     private PlacesClient placesClient;
     private View mapPanel;
     private LatLng deviceLocation;
@@ -193,26 +191,24 @@ public class AutocompleteAddressActivity extends AppCompatActivity implements On
     // [START maps_solutions_android_autocomplete_map_ready]
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
-        map = googleMap;
+        MapStyleOptions styleOptions = null;
         try {
             // Customise the styling of the base map using a JSON object defined
             // in a string resource.
-            boolean success =
-                    map.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.style_json));
-
-            if (!success) {
-                Log.e(TAG, "Style parsing failed.");
-            }
+            styleOptions = MapStyleOptions.loadRawResourceStyle(this, R.raw.style_json);
         } catch (Resources.NotFoundException e) {
             Log.e(TAG, "Can't find style. Error: ", e);
         }
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(coordinates, 15f));
-        marker = map.addMarker(new MarkerOptions().position(coordinates));
+        boolean success = mapController.attachMap(googleMap, coordinates, styleOptions);
+        if (!success) {
+            Log.e(TAG, "Style parsing failed.");
+        }
     }
 
     // [END maps_solutions_android_autocomplete_map_ready]
 
-    private void fillInAddress(Place place) {
+    @VisibleForTesting
+    void fillInAddress(Place place) {
         AddressComponents components = place.getAddressComponents();
         StringBuilder address1 = new StringBuilder();
         StringBuilder postcode = new StringBuilder();
@@ -311,9 +307,8 @@ public class AutocompleteAddressActivity extends AppCompatActivity implements On
     // [END maps_solutions_android_autocomplete_map_add]
 
     private void updateMap(LatLng latLng) {
-        marker.setPosition(latLng);
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f));
-        if (mapPanel.getVisibility() == View.GONE) {
+        mapController.updateLocation(latLng);
+        if (mapPanel != null && mapPanel.getVisibility() == View.GONE) {
             mapPanel.setVisibility(View.VISIBLE);
         }
     }
@@ -379,7 +374,7 @@ public class AutocompleteAddressActivity extends AppCompatActivity implements On
         // the coordinates variable to the Lat/Lng of the manually entered address. May use
         // Geocoding API to convert the manually entered address to a Lat/Lng.
         LatLng enteredLocation = coordinates;
-        map.setMyLocationEnabled(true);
+        mapController.setMyLocationEnabled(true);
 
         // [START maps_solutions_android_location_get]
         FusedLocationProviderClient fusedLocationClient =
@@ -419,5 +414,12 @@ public class AutocompleteAddressActivity extends AppCompatActivity implements On
                             // [END_EXCLUDE]
                         });
     }
+
     // [END maps_solutions_android_location_get]
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        mapController.detach();
+    }
 }

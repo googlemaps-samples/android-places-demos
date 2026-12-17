@@ -28,6 +28,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -50,15 +51,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.placedetailsuikit.BuildConfig
+import com.example.placedetailsuikit.PlaceDetailsMapController
 import com.example.placedetailsuikit.R
 import com.example.placedetailsuikit.databinding.ActivityFullConfigurableMapBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.PointOfInterest
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
@@ -86,8 +86,15 @@ class FullConfigurablePlaceDetailsActivity :
     GoogleMap.OnPoiClickListener {
 
     private lateinit var binding: ActivityFullConfigurableMapBinding
-    private var googleMap: GoogleMap? = null
+    private val mapController = PlaceDetailsMapController { poi -> onPoiClick(poi) }
     private lateinit var fusedLocationClient: FusedLocationProviderClient
+
+    @VisibleForTesting
+    internal var isPlaceDetailsLoading: Boolean = false
+        private set
+
+    @VisibleForTesting
+    internal var onPlaceLoadStateChanged: ((Boolean) -> Unit)? = null
     private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
 
     // The ViewModel holds all the state that needs to survive configuration changes.
@@ -122,20 +129,22 @@ class FullConfigurablePlaceDetailsActivity :
             dismissPlaceDetails()
         }
 
-        val apiKey = BuildConfig.PLACES_API_KEY
-        if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
-            Log.e(TAG, "No api key")
-            Toast.makeText(
-                this,
-                "Add your own API_KEY in local.properties",
-                Toast.LENGTH_LONG,
-            ).show()
-            finish()
-            return
-        }
+        if (!Places.isInitialized()) {
+            val apiKey = BuildConfig.PLACES_API_KEY
+            if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
+                Log.e(TAG, "No api key")
+                Toast.makeText(
+                    this,
+                    "Add your own API_KEY in local.properties",
+                    Toast.LENGTH_LONG,
+                ).show()
+                finish()
+                return
+            }
 
-        // Initialize the Places SDK.
-        Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+            // Initialize the Places SDK.
+            Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+        }
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         val mapFragment =
@@ -173,8 +182,7 @@ class FullConfigurablePlaceDetailsActivity :
 
     override fun onMapReady(map: GoogleMap) {
         Log.d(TAG, "Map is ready")
-        googleMap = map
-        googleMap?.setOnPoiClickListener(this)
+        mapController.attachMap(map)
 
         if (isLocationPermissionGranted()) {
             fetchLastLocation()
@@ -218,8 +226,7 @@ class FullConfigurablePlaceDetailsActivity :
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        val latLng = LatLng(location.latitude, location.longitude)
-                        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f))
+                        mapController.moveToLocation(location.latitude, location.longitude)
                         Log.d(TAG, "Moved to user's last known location.")
                     } else {
                         handleLocationError()
@@ -235,8 +242,7 @@ class FullConfigurablePlaceDetailsActivity :
     }
 
     private fun moveToSydney() {
-        val sydney = LatLng(-33.8688, 151.2093)
-        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(sydney, 13f))
+        mapController.moveToSydney()
         Log.d(TAG, "Moved to Sydney")
     }
 
@@ -260,6 +266,8 @@ class FullConfigurablePlaceDetailsActivity :
         binding.dismissButton.visibility = View.GONE
         binding.placeDetailsContainer.visibility = View.GONE
         binding.loadingIndicatorConfigurable.visibility = View.VISIBLE
+        isPlaceDetailsLoading = true
+        onPlaceLoadStateChanged?.invoke(true)
 
         val orientation =
             if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -281,6 +289,8 @@ class FullConfigurablePlaceDetailsActivity :
                     binding.loadingIndicatorConfigurable.visibility = View.GONE
                     binding.placeDetailsContainer.visibility = View.VISIBLE
                     binding.dismissButton.visibility = View.VISIBLE
+                    isPlaceDetailsLoading = false
+                    onPlaceLoadStateChanged?.invoke(false)
                 }
 
                 override fun onFailure(e: Exception) {
@@ -308,11 +318,13 @@ class FullConfigurablePlaceDetailsActivity :
     private fun dismissPlaceDetails() {
         binding.placeDetailsWrapper.visibility = View.GONE
         viewModel.selectedPlaceId = null
+        isPlaceDetailsLoading = false
+        onPlaceLoadStateChanged?.invoke(false)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        googleMap = null
+        mapController.detach()
     }
 
     /**

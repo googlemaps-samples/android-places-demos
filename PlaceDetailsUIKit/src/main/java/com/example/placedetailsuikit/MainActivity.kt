@@ -29,17 +29,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModel
 import com.example.placedetailsuikit.databinding.ActivityMainBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.PointOfInterest
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
@@ -74,7 +73,14 @@ class MainActivity :
     // ViewBinding provides type-safe access to views defined in the XML layout,
     // eliminating the need for `findViewById` and preventing null pointer exceptions.
     private lateinit var binding: ActivityMainBinding
-    private var googleMap: GoogleMap? = null
+    private val mapController = PlaceDetailsMapController { poi -> onPoiClick(poi) }
+
+    @VisibleForTesting
+    internal var isPlaceDetailsLoading: Boolean = false
+        private set
+
+    @VisibleForTesting
+    internal var onPlaceLoadStateChanged: ((Boolean) -> Unit)? = null
 
     // The FusedLocationProviderClient is the main entry point for interacting with the
     // fused location provider, which intelligently manages the underlying location technologies.
@@ -127,21 +133,23 @@ class MainActivity :
         // --- Crucial: Initialize Places SDK ---
         // It's essential to initialize the Places SDK before making any other Places API calls.
         // This should ideally be done once, for example, in the Application's `onCreate`.
-        val apiKey = BuildConfig.PLACES_API_KEY
-        if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
-            // A valid API key is required for the Places SDK to function.
-            Log.e(TAG, "No api key")
-            Toast.makeText(
-                this,
-                "Add your own API_KEY in local.properties",
-                Toast.LENGTH_LONG,
-            ).show()
-            finish()
-            return
-        }
+        if (!Places.isInitialized()) {
+            val apiKey = BuildConfig.PLACES_API_KEY
+            if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
+                // A valid API key is required for the Places SDK to function.
+                Log.e(TAG, "No api key")
+                Toast.makeText(
+                    this,
+                    "Add your own API_KEY in local.properties",
+                    Toast.LENGTH_LONG,
+                ).show()
+                finish()
+                return
+            }
 
-        // `initializeWithNewPlacesApiEnabled` is used to opt-in to the new SDK version.
-        Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+            // `initializeWithNewPlacesApiEnabled` is used to opt-in to the new SDK version.
+            Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+        }
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         // ------------------------------------
@@ -169,9 +177,7 @@ class MainActivity :
      */
     override fun onMapReady(map: GoogleMap) {
         Log.d(TAG, "Map is ready")
-        googleMap = map
-        // Setting the OnPoiClickListener allows us to capture user taps on points of interest.
-        googleMap?.setOnPoiClickListener(this)
+        mapController.attachMap(map)
 
         // After the map is ready, we determine the initial camera position based on location permissions.
         if (isLocationPermissionGranted()) {
@@ -218,8 +224,11 @@ class MainActivity :
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        val userLocation = LatLng(location.latitude, location.longitude)
-                        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 13f))
+                        mapController.moveToLocation(
+                            location.latitude,
+                            location.longitude,
+                            PlaceDetailsMapController.DEFAULT_FALLBACK_ZOOM,
+                        )
                         Log.d(TAG, "Moved to user's last known location.")
                     } else {
                         // `lastLocation` can be null if the location has never been recorded.
@@ -241,8 +250,7 @@ class MainActivity :
      * This serves as a reliable fallback.
      */
     private fun moveToSydney() {
-        val sydney = LatLng(-33.8688, 151.2093)
-        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(sydney, 13f))
+        mapController.moveToSydney()
         Log.d(TAG, "Moved to Sydney")
     }
 
@@ -275,6 +283,8 @@ class MainActivity :
         binding.dismissButton.visibility = View.GONE
         binding.placeDetailsContainer.visibility = View.GONE
         binding.loadingIndicatorMain.visibility = View.VISIBLE
+        isPlaceDetailsLoading = true
+        onPlaceLoadStateChanged?.invoke(true)
 
         // The Place Details widget can be displayed vertically or horizontally.
         // We dynamically choose the orientation based on the device's current configuration.
@@ -303,6 +313,8 @@ class MainActivity :
                     binding.loadingIndicatorMain.visibility = View.GONE
                     binding.placeDetailsContainer.visibility = View.VISIBLE
                     binding.dismissButton.visibility = View.VISIBLE
+                    isPlaceDetailsLoading = false
+                    onPlaceLoadStateChanged?.invoke(false)
                 }
 
                 override fun onFailure(e: Exception) {
@@ -341,13 +353,15 @@ class MainActivity :
         // Clearing the ID in the ViewModel is important so that if the user rotates the
         // screen after dismissing, the details view doesn't reappear.
         viewModel.selectedPlaceId = null
+        isPlaceDetailsLoading = false
+        onPlaceLoadStateChanged?.invoke(false)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         // It's a good practice to nullify references to objects that have a lifecycle
         // tied to the activity, like the GoogleMap object, to prevent potential memory leaks.
-        googleMap = null
+        mapController.detach()
     }
 }
 

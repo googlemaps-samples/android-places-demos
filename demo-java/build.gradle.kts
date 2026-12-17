@@ -41,12 +41,6 @@ android {
             languageVersion.set(JavaLanguageVersion.of(21))
         }
     }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
 }
 
 dependencies {
@@ -76,6 +70,9 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.google.truth)
     testImplementation(libs.robolectric)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden)
+    testImplementation(libs.kotlinx.coroutines.test)
 
     // --- Attribution library ---
     implementation(project(":library"))
