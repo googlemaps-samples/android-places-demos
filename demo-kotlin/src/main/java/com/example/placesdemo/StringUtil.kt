@@ -79,7 +79,7 @@ object StringUtil {
         return listOf(
             *countriesString
                 .replace("\\s".toRegex(), "|")
-                .split("[,;|/\\\\]").dropLastWhile { it.isEmpty() }.toTypedArray(),
+                .split("[,;|/\\\\]".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray(),
         )
     }
 

@@ -48,13 +48,13 @@ public final class StringUtil {
     @Nullable
     static LatLngBounds convertToLatLngBounds(
             @Nullable String southWest, @Nullable String northEast) {
-        LatLng soundWestLatLng = convertToLatLng(southWest);
+        LatLng southWestLatLng = convertToLatLng(southWest);
         LatLng northEastLatLng = convertToLatLng(northEast);
-        if (soundWestLatLng == null || northEast == null) {
+        if (southWestLatLng == null || northEastLatLng == null) {
             return null;
         }
 
-        return new LatLngBounds(soundWestLatLng, northEastLatLng);
+        return new LatLngBounds(southWestLatLng, northEastLatLng);
     }
 
     @Nullable

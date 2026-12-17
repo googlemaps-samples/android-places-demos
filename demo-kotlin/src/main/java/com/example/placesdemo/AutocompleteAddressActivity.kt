@@ -31,6 +31,7 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import androidx.core.view.isGone
 import com.example.placesdemo.databinding.AutocompleteAddressActivityBinding
@@ -42,7 +43,6 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
-import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.AddressComponents
@@ -63,8 +63,7 @@ class AutocompleteAddressActivity :
 
     private var mapFragment: SupportMapFragment? = null
     private lateinit var coordinates: LatLng
-    private var map: GoogleMap? = null
-    private var marker: Marker? = null
+    private val mapController = AddressConfirmationMapController()
     private lateinit var placesClient: PlacesClient
     private var checkProximity = false
     private lateinit var binding: AutocompleteAddressActivityBinding
@@ -185,8 +184,14 @@ class AutocompleteAddressActivity :
         // TODO: Detect and handle if user has entered or modified the address manually and update
         // the coordinates variable to the Lat/Lng of the manually entered address. May use
         // Geocoding API to convert the manually entered address to a Lat/Lng.
+        // [START_EXCLUDE]
+        if (!::coordinates.isInitialized) {
+            Log.w(TAG, "No address selected yet; skipping location comparison.")
+            return
+        }
+        // [END_EXCLUDE]
         val enteredLocation = coordinates
-        map!!.isMyLocationEnabled = true
+        mapController.setMyLocationEnabled(true)
 
         // [START maps_solutions_android_location_get]
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -219,7 +224,8 @@ class AutocompleteAddressActivity :
     }
     // [END maps_solutions_android_location_get]
 
-    private fun fillInAddress(place: Place) {
+    @VisibleForTesting
+    internal fun fillInAddress(place: Place) {
         val components = place.addressComponents
 
         // Get each component of the address from the place details,
@@ -279,30 +285,33 @@ class AutocompleteAddressActivity :
     // [END maps_solutions_android_autocomplete_map_add]
 
     private fun updateMap(latLng: LatLng) {
-        marker!!.position = latLng
-        map!!.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f))
-        if (mapPanel.isGone) {
+        mapController.updateLocation(latLng)
+        if (::mapPanel.isInitialized && mapPanel.isGone) {
             mapPanel.visibility = View.VISIBLE
         }
     }
 
     // [START maps_solutions_android_autocomplete_map_ready]
     override fun onMapReady(googleMap: GoogleMap) {
-        map = googleMap
         try {
             // Customise the styling of the base map using a JSON object defined
             // in a string resource.
-            val success = map!!.setMapStyle(
+            val success = googleMap.setMapStyle(
                 MapStyleOptions.loadRawResourceStyle(this, R.raw.style_json),
             )
+
             if (!success) {
                 Log.e(TAG, "Style parsing failed.")
             }
         } catch (e: NotFoundException) {
             Log.e(TAG, "Can't find style. Error: ", e)
         }
-        map!!.moveCamera(CameraUpdateFactory.newLatLngZoom(coordinates, 15f))
-        marker = map!!.addMarker(MarkerOptions().position(coordinates))
+        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(coordinates, 15f))
+        val confirmationMarker =
+            googleMap.addMarker(MarkerOptions().position(coordinates))
+        // [START_EXCLUDE]
+        mapController.bind(googleMap, coordinates, confirmationMarker)
+        // [END_EXCLUDE]
     }
     // [END maps_solutions_android_autocomplete_map_ready]
 
@@ -313,8 +322,15 @@ class AutocompleteAddressActivity :
         binding.autocompleteState.text.clear()
         binding.autocompletePostal.text.clear()
         binding.autocompleteCountry.text.clear()
-        mapPanel.visibility = View.GONE
+        if (::mapPanel.isInitialized) {
+            mapPanel.visibility = View.GONE
+        }
         binding.autocompleteAddress1.requestFocus()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        mapController.detach()
     }
 
     // [START maps_solutions_android_permission_request]
