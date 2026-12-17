@@ -50,22 +50,25 @@ class MainActivity : AppCompatActivity() {
 
         // Retrieve the API key from the local.properties file.
         // See https://github.com/googlemaps/android-places-demos#installation for more details.
-        val apiKey = BuildConfig.PLACES_API_KEY
-        if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
-            Log.e("PlacesCompose", "No api key")
-            Toast.makeText(
-                this,
-                "Add your own API_KEY in local.properties",
-                Toast.LENGTH_LONG,
-            ).show()
-            finish()
-            return
-        }
+        // Allow Robolectric ActivityScenario tests that pre-initialize Places in setUp() to launch cleanly.
+        if (!Places.isInitialized()) {
+            val apiKey = BuildConfig.PLACES_API_KEY
+            if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
+                Log.e("PlacesCompose", "No api key")
+                Toast.makeText(
+                    this,
+                    "Add your own API_KEY in local.properties",
+                    Toast.LENGTH_LONG,
+                ).show()
+                finish()
+                return
+            }
 
-        // Initialize the Places SDK. This must be done before calling any other Places API methods.
-        // The 'newPlacesApiEnabled' flag indicates that the new Places API should be used.
-        // This can happen in an Activity or the Application.
-        Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+            // Initialize the Places SDK. This must be done before calling any other Places API methods.
+            // The 'newPlacesApiEnabled' flag indicates that the new Places API should be used.
+            // This can happen in an Activity or the Application.
+            Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+        }
 
         enableEdgeToEdge()
         setContent {

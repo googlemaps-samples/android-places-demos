@@ -14,10 +14,12 @@
 
 package com.example.placedetailscompose.viewmodels
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.placedetailscompose.repository.LocationRepository
+import com.example.placedetailscompose.repository.LocationSource
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.PointOfInterest
 import com.google.android.libraries.places.compose.AdvancedPlaceDetailsCompactContent
@@ -28,13 +30,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 private const val TAG = "MapViewModel"
 
-class MapViewModel(application: Application) : AndroidViewModel(application) {
-    private val locationRepository = LocationRepository(application)
+/**
+ * ViewModel managing map camera follow mode, POI/coordinate place selection, and Place Details
+ * content configuration without holding direct map or view references.
+ */
+class MapViewModel(private val locationSource: LocationSource) : ViewModel() {
 
     val sydney = LatLng(40.01833081193422, -105.27805050328878)
 
@@ -54,12 +58,11 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
             // This prevents `SecurityException` crashes and ensures we only ask for location
             // when it's safe to do so.
             if (hasPermission) {
-                locationRepository.getDeviceLocation()
+                locationSource.getDeviceLocation()
             } else {
                 flowOf(null)
             }
         }
-        .map { it?.let { loc -> LatLng(loc.latitude, loc.longitude) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     /**
@@ -156,5 +159,21 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
     fun onDismissPlace() {
         _selectedPlace.value = null
         _hasAnimatedToPlace.value = false
+    }
+
+    companion object {
+        /** Creates a [ViewModelProvider.Factory] backed by the application-scoped [LocationRepository]. */
+        fun factory(context: Context): ViewModelProvider.Factory {
+            val appContext = context.applicationContext
+            return object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    require(modelClass.isAssignableFrom(MapViewModel::class.java)) {
+                        "Unknown ViewModel class: ${modelClass.name}"
+                    }
+                    return MapViewModel(LocationRepository(appContext)) as T
+                }
+            }
+        }
     }
 }
