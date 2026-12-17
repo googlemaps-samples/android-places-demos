@@ -27,6 +27,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.PointOfInterest
 import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.CoreMatchers.not
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +51,23 @@ class MainActivityInstrumentedTest {
         Manifest.permission.ACCESS_COARSE_LOCATION,
     )
 
+    private var activeIdlingResource: PlaceDetailsLoadingIdlingResource? = null
+
+    @After
+    fun tearDown() {
+        PlaceDetailsLoadingIdlingResource.unregister(activeIdlingResource)
+        activeIdlingResource = null
+    }
+
+    private fun registerPlaceLoadIdlingResource() {
+        activeIdlingResource = PlaceDetailsLoadingIdlingResource.registerForScenario(
+            scenario = activityRule.scenario,
+            indicatorId = R.id.loading_indicator_main,
+            resourceName = "MainActivityPlaceLoad",
+            previous = activeIdlingResource,
+        )
+    }
+
     /**
      * Test to verify that the map container is displayed when the activity starts.
      */
@@ -68,10 +86,7 @@ class MainActivityInstrumentedTest {
     @Test
     fun test_poiClickAndDismissFlow() {
         // --- 1. Simulate a POI Click ---
-        // We get the activity scenario and trigger onPoiClick directly on the UI thread.
-        // This is a reliable way to test the UI logic without actually tapping the map.
         activityRule.scenario.onActivity { activity ->
-            // A mock POI for "Google Sydney"
             val poi = PointOfInterest(
                 LatLng(-33.865072, 151.1961474),
                 "ChIJP3Sa8ziYEmsRUKgyFmh9AQM",
@@ -81,11 +96,7 @@ class MainActivityInstrumentedTest {
         }
 
         // --- 2. Verify UI After Click ---
-        // The wrapper view containing the fragment should now be visible.
         onView(withId(R.id.place_details_wrapper)).check(matches(isDisplayed()))
-
-        // Check for the loading indicator that is a child of our wrapper.
-        // This avoids ambiguity with the loader inside the PlaceDetailsCompactFragment.
         onView(
             allOf(
                 withId(R.id.loading_indicator_main),
@@ -93,12 +104,9 @@ class MainActivityInstrumentedTest {
             ),
         ).check(matches(isDisplayed()))
 
-        // The Place Details fragment loads data asynchronously. For a simple sample,
-        // a short sleep is a straightforward way to wait for the UI to update.
-        // For a production app, using Espresso Idling Resources is the recommended approach.
-        Thread.sleep(3000) // Wait for 3 seconds for the network call to complete.
+        // Wait deterministically for the Place Details load to finish via Espresso IdlingResource.
+        registerPlaceLoadIdlingResource()
 
-        // Check that our specific loader is now gone.
         onView(
             allOf(
                 withId(R.id.loading_indicator_main),
@@ -113,7 +121,6 @@ class MainActivityInstrumentedTest {
         onView(withId(R.id.dismiss_button)).perform(click())
 
         // --- 4. Verify UI After Dismiss ---
-        // The wrapper view should now be hidden.
         onView(withId(R.id.place_details_wrapper)).check(matches(not(isDisplayed())))
     }
 
@@ -133,19 +140,16 @@ class MainActivityInstrumentedTest {
             activity.onPoiClick(poi)
         }
 
-        // Wait for it to load.
-        Thread.sleep(3000)
+        registerPlaceLoadIdlingResource()
         onView(withId(R.id.place_details_wrapper)).check(matches(isDisplayed()))
+        tearDown()
 
         // --- 2. Recreate the Activity (Simulates Rotation) ---
         activityRule.scenario.recreate()
 
         // --- 3. Verify the UI is still visible ---
-        // Add another wait after recreation for the fragment to reload and become visible.
-        Thread.sleep(3000)
+        registerPlaceLoadIdlingResource()
 
-        // The wrapper should still be visible without needing another click because the
-        // selected place ID was restored from the ViewModel.
         onView(withId(R.id.place_details_wrapper)).check(matches(isDisplayed()))
         onView(withId(R.id.place_details_container)).check(matches(isDisplayed()))
         onView(withId(R.id.dismiss_button)).check(matches(isDisplayed()))
