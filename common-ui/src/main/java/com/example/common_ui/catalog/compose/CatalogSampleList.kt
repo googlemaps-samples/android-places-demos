@@ -16,6 +16,7 @@
 
 package com.example.common_ui.catalog.compose
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +32,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.common_ui.catalog.Framework
 import com.example.common_ui.catalog.ReviewStatus
@@ -88,7 +91,26 @@ fun CatalogSampleList(
             }
         } else {
             items(filteredSamples, key = { it.id }) { sample ->
+                val context = LocalContext.current
                 val targetFqcn = sample.getTargetFqcn(state.selectedFramework)
+                val isInstalled = remember(sample.id, state.selectedFramework, context) {
+                    val className = sample.getActivityForFramework(state.selectedFramework)
+                    if (className.isNullOrBlank()) {
+                        false
+                    } else {
+                        val targetPackage = SampleItem.resolveTargetPackage(
+                            activityClassName = className,
+                            framework = state.selectedFramework,
+                            fallbackPackage = context.packageName,
+                        )
+                        if (targetPackage == context.packageName) {
+                            true
+                        } else {
+                            val checkIntent = Intent().setClassName(targetPackage, className)
+                            checkIntent.resolveActivity(context.packageManager) != null
+                        }
+                    }
+                }
                 val eval = state.evaluations[targetFqcn] ?: state.evaluations[sample.id]
                 val status = ReviewStatus.fromString(eval?.status)
                 Box(modifier = Modifier.padding(horizontal = 12.dp)) {
@@ -99,6 +121,7 @@ fun CatalogSampleList(
                         isReviewerMode = state.isReviewerMode,
                         evaluation = eval,
                         status = status,
+                        isInstalled = isInstalled,
                         onSampleClick = { onLaunchSample(sample, state.selectedFramework) },
                         onInfoClick = { state.activeSampleDetailId = sample.id },
                         onQuickGrade = { gradeStatus ->

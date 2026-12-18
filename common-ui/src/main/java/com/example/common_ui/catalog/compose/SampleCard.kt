@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -105,8 +106,10 @@ fun SampleComposeCard(
     onSampleClick: () -> Unit,
     onInfoClick: () -> Unit,
     onQuickGrade: (ReviewStatus) -> Unit,
+    isInstalled: Boolean = true,
 ) {
     val hasActivity = sample.getActivityForFramework(framework) != null
+    val canLaunch = hasActivity && isInstalled
     val isReviewed = isReviewerMode && (status == ReviewStatus.PASSING || status == ReviewStatus.NEEDS_WORK)
     var isExpandedManually by remember(sample.id, status) { mutableStateOf<Boolean?>(null) }
     val isCardExpanded = isExpandedManually ?: (!isReviewed)
@@ -114,6 +117,7 @@ fun SampleComposeCard(
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (canLaunch) 1f else 0.6f)
             .clickable { isExpandedManually = !isCardExpanded },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.elevatedCardColors(
@@ -126,7 +130,7 @@ fun SampleComposeCard(
                 sample = sample,
                 status = status,
                 evaluation = evaluation,
-                hasActivity = hasActivity,
+                canLaunch = canLaunch,
                 onSampleClick = onSampleClick,
             )
         } else {
@@ -138,6 +142,7 @@ fun SampleComposeCard(
                 status = status,
                 evaluation = evaluation,
                 hasActivity = hasActivity,
+                isInstalled = isInstalled,
                 onCollapse = { isExpandedManually = false },
                 onQuickGrade = onQuickGrade,
                 onInfoClick = onInfoClick,
@@ -152,7 +157,7 @@ private fun SampleCardCollapsedRow(
     sample: SampleItem,
     status: ReviewStatus,
     evaluation: SampleEvaluation?,
-    hasActivity: Boolean,
+    canLaunch: Boolean,
     onSampleClick: () -> Unit,
 ) {
     Row(
@@ -188,7 +193,7 @@ private fun SampleCardCollapsedRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (hasActivity) {
+            if (canLaunch) {
                 IconButton(
                     onClick = onSampleClick,
                     modifier = Modifier.size(32.dp),
@@ -221,6 +226,7 @@ private fun SampleCardExpandedContent(
     status: ReviewStatus,
     evaluation: SampleEvaluation?,
     hasActivity: Boolean,
+    isInstalled: Boolean,
     onCollapse: () -> Unit,
     onQuickGrade: (ReviewStatus) -> Unit,
     onInfoClick: () -> Unit,
@@ -376,12 +382,16 @@ private fun SampleCardExpandedContent(
 
             Button(
                 onClick = onSampleClick,
-                enabled = hasActivity,
+                enabled = hasActivity && isInstalled,
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f),
             ) {
                 Text(
-                    if (hasActivity) "Launch Sample" else "No ${framework.badge} Impl",
+                    when {
+                        !hasActivity -> "No ${framework.badge} Impl"
+                        !isInstalled -> "Not Installed"
+                        else -> "Launch Sample"
+                    },
                     fontSize = 12.sp,
                 )
             }
