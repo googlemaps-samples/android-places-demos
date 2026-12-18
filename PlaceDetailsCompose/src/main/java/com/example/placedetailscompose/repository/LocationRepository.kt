@@ -16,7 +16,6 @@ package com.example.placedetailscompose.repository
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.location.Location
 import android.os.Looper
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -24,17 +23,29 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-class LocationRepository(context: Context) {
+/**
+ * Abstraction over device location updates so [com.example.placedetailscompose.viewmodels.MapViewModel]
+ * can be unit-tested on a pure JVM without Android framework dependencies.
+ */
+interface LocationSource {
+    fun getDeviceLocation(): Flow<LatLng>
+}
+
+/**
+ * [LocationSource] implementation backed by [FusedLocationProviderClient].
+ */
+class LocationRepository(context: Context) : LocationSource {
 
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
     @SuppressLint("MissingPermission")
-    fun getDeviceLocation(): Flow<Location> = callbackFlow {
+    override fun getDeviceLocation(): Flow<LatLng> = callbackFlow {
         val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10000L)
             .setWaitForAccurateLocation(false)
             .setMinUpdateIntervalMillis(5000L)
@@ -42,7 +53,9 @@ class LocationRepository(context: Context) {
 
         val locationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
-                locationResult.lastLocation?.let { trySend(it) }
+                locationResult.lastLocation?.let { loc ->
+                    trySend(LatLng(loc.latitude, loc.longitude))
+                }
             }
         }
 
