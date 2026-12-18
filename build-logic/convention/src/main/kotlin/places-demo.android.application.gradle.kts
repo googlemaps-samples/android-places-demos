@@ -40,14 +40,26 @@ android {
         targetSdk = demoTargetSdk
     }
 
-    java {
-        toolchain {
-            languageVersion.set(JavaLanguageVersion.of(17))
-        }
-    }
-
     buildFeatures {
         buildConfig = true
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    providers.systemProperty("maps.golden.record").orNull?.let {
+        systemProperty("maps.golden.record", it)
     }
 }
 
