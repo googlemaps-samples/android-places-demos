@@ -59,8 +59,11 @@ jobs:
       - name: Build and verify all modules
         run: ./gradlew assembleDebug lint --continue
 
-      - name: Run tests
-        run: ./gradlew test --continue
+      - name: Compile AndroidTest sources
+        run: ./gradlew :PlaceDetailsCompose:compileDebugAndroidTestKotlin :PlaceDetailsUIKit:compileDebugAndroidTestKotlin :PlacesUIKit3D:compileDebugAndroidTestKotlin
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --continue
 
       - name: Upload build reports
         if: always()
@@ -68,3 +71,13 @@ jobs:
         with:
           name: build-reports
           path: "**/build/reports"
+
+      - name: Upload golden diff artifacts
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: golden-diff-artifacts
+          path: |
+            **/src/test/resources/goldens/*_actual.png
+            **/src/test/resources/goldens/*_diff.png
+          if-no-files-found: ignore
