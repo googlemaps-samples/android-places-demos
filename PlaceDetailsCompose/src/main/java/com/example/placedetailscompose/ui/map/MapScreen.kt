@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
@@ -75,6 +76,7 @@ import com.google.android.libraries.places.compose.rememberPlaceMarkerState
 import com.google.maps.android.compose.Circle
 import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.GoogleMapComposable
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
@@ -91,7 +93,22 @@ import kotlinx.coroutines.launch
  * point of interest to see details about it.
  */
 @Composable
-fun MapScreen(viewModel: MapViewModel = viewModel()) {
+fun MapScreen(
+    viewModel: MapViewModel = viewModel(
+        factory = MapViewModel.factory(LocalContext.current.applicationContext),
+    ),
+    mapProperties: MapProperties = MapProperties(
+        isMyLocationEnabled = true,
+        mapType = MapType.NORMAL,
+    ),
+    mapUiSettings: MapUiSettings = MapUiSettings(
+        myLocationButtonEnabled = true,
+        zoomControlsEnabled = false,
+    ),
+    mapOverlayContent:
+    @Composable @GoogleMapComposable
+    () -> Unit = {},
+) {
     val context = LocalContext.current
     val deviceLocation by viewModel.deviceLocation.collectAsState()
     val selectedPlace by viewModel.selectedPlace.collectAsState()
@@ -193,16 +210,12 @@ fun MapScreen(viewModel: MapViewModel = viewModel()) {
 
     Box(modifier = Modifier.fillMaxSize()) {
         GoogleMap(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("google_map"),
             cameraPositionState = cameraPositionState,
-            properties = MapProperties(
-                isMyLocationEnabled = true,
-                mapType = MapType.NORMAL,
-            ),
-            uiSettings = MapUiSettings(
-                myLocationButtonEnabled = true,
-                zoomControlsEnabled = false,
-            ),
+            properties = mapProperties,
+            uiSettings = mapUiSettings,
             onMapLoaded = {
                 showSettingsButton = true
             },
@@ -225,6 +238,7 @@ fun MapScreen(viewModel: MapViewModel = viewModel()) {
             },
             mapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM,
         ) {
+            mapOverlayContent()
             selectedPlace?.let { place ->
                 val placeId = place.id
                 val location = place.location

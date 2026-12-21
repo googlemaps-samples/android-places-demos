@@ -38,6 +38,10 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}"/>
 
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
