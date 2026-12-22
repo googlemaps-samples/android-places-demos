@@ -30,15 +30,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModel
 import com.example.placedetailsuikit.BuildConfig
+import com.example.placedetailsuikit.PlaceDetailsMapController
 import com.example.placedetailsuikit.R
 import com.example.placedetailsuikit.databinding.ActivityAdvancedConfigurableMapBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.PointOfInterest
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
@@ -67,7 +66,7 @@ class AdvancedConfigurablePlaceDetailsActivity :
     GoogleMap.OnPoiClickListener {
 
     private lateinit var binding: ActivityAdvancedConfigurableMapBinding
-    private var googleMap: GoogleMap? = null
+    private val mapController = PlaceDetailsMapController { poi -> onPoiClick(poi) }
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
     private val viewModel: AdvancedMainViewModel by viewModels()
@@ -92,14 +91,17 @@ class AdvancedConfigurablePlaceDetailsActivity :
             dismissPlaceDetails()
         }
 
-        val apiKey = BuildConfig.PLACES_API_KEY
-        if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
-            Toast.makeText(this, "Add your own API_KEY in local.properties", Toast.LENGTH_LONG).show()
-            finish()
-            return
-        }
+        // Allow Robolectric ActivityScenario tests that pre-initialize Places in setUp() to launch cleanly.
+        if (!Places.isInitialized()) {
+            val apiKey = BuildConfig.PLACES_API_KEY
+            if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
+                Toast.makeText(this, "Add your own API_KEY in local.properties", Toast.LENGTH_LONG).show()
+                finish()
+                return
+            }
 
-        Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+            Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
+        }
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         val mapFragment = supportFragmentManager.findFragmentById(R.id.map_fragment) as SupportMapFragment?
@@ -126,8 +128,7 @@ class AdvancedConfigurablePlaceDetailsActivity :
     }
 
     override fun onMapReady(map: GoogleMap) {
-        googleMap = map
-        googleMap?.setOnPoiClickListener(this)
+        mapController.attachMap(map)
 
         if (isLocationPermissionGranted()) {
             fetchLastLocation()
@@ -162,8 +163,7 @@ class AdvancedConfigurablePlaceDetailsActivity :
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        val latLng = LatLng(location.latitude, location.longitude)
-                        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f))
+                        mapController.moveToLocation(location.latitude, location.longitude)
                     } else {
                         handleLocationError()
                     }
@@ -177,8 +177,7 @@ class AdvancedConfigurablePlaceDetailsActivity :
     }
 
     private fun moveToSydney() {
-        val sydney = LatLng(-33.8688, 151.2093)
-        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(sydney, 13f))
+        mapController.moveToSydney()
     }
 
     override fun onPoiClick(poi: PointOfInterest) {
@@ -258,6 +257,6 @@ class AdvancedConfigurablePlaceDetailsActivity :
 
     override fun onDestroy() {
         super.onDestroy()
-        googleMap = null
+        mapController.detach()
     }
 }
